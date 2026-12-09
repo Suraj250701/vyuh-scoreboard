@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>War Stats - Vyuh Esports</title><link rel="stylesheet" href="fonts.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:transparent}
+#stage{position:absolute;width:1920px;height:1080px;transform-origin:0 0;background:url(assets/war_stats_bg.jpg) 0 0/100% 100%;opacity:0;visibility:hidden;font-family:'Anton','Barlow Condensed','Arial Narrow',sans-serif}
+#stage.show{visibility:visible;animation:in .55s ease-out forwards}#stage.hide{visibility:visible;animation:out .4s ease-in forwards}
+@keyframes in{from{opacity:0;transform:var(--s) scale(1.03)}to{opacity:1;transform:var(--s)}}
+@keyframes out{from{opacity:1}to{opacity:0}}
+/* logos: centred in the empty slots either side of the stat column */
+.logo{position:absolute;top:505px;width:370px;height:180px;overflow:hidden;display:flex;align-items:center;justify-content:center;font:400 120px 'Anton';color:var(--c)}
+.logo img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}
+#lA{left:233px}#lB{left:1315px}
+.name{position:absolute;top:706px;width:560px;height:74px;display:flex;align-items:center;justify-content:center;white-space:nowrap;
+  font:400 60px 'Anton';letter-spacing:3px;text-transform:uppercase;
+  background:linear-gradient(180deg,#ffe58a 0%,#f0b92e 55%,#b9801a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 rgba(0,0,0,.55))}
+#nA{left:138px}#nB{left:1220px}
+/* values: left team right-aligned to the icon column, right team left-aligned */
+.v{position:absolute;width:420px;font:400 78px/1 'Anton';color:#fff;letter-spacing:1px;font-variant-numeric:tabular-nums;
+  transform:translateY(-50%);text-shadow:0 4px 0 rgba(0,0,0,.45)}
+.v.w{color:#ffd23a}
+.cA{left:467px;text-align:right}.cB{left:1031px;text-align:left}
+.r1{top:547px}.r2{top:658px}.r3{top:771px}
+.tag{display:none;position:absolute;left:0;right:0;top:880px;text-align:center;font:400 34px 'Anton';letter-spacing:10px;color:#ffd23a;text-transform:uppercase}
+.showtag .tag{display:block}
+
+/* toolbar (only with ?tools=1) */
+#bar{position:fixed;top:12px;right:12px;z-index:9;display:none;gap:8px;align-items:center;font:600 14px 'Barlow',Arial,sans-serif}
+.tools #bar{display:flex}
+#bar button{cursor:pointer;border:1px solid #d9a92c;background:#14110a;color:#ffd23a;padding:9px 16px;border-radius:6px;font:700 14px 'Barlow Condensed',Arial,sans-serif;letter-spacing:2px;text-transform:uppercase}
+#bar button:hover:not(:disabled){background:#ffd23a;color:#14110a}#bar button:disabled{opacity:.4;cursor:not-allowed}
+#msg{color:#ffd23a;max-width:320px;text-shadow:0 1px 2px #000}
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{width:1920px;height:1080px;background:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #bar{display:none!important}
+  #stage{left:0!important;top:0!important;transform:none!important;animation:none!important;opacity:1!important;visibility:visible!important;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head><body>
+<div id="bar"><span id="msg"></span><button id="bDl" disabled>Download PNG</button><button id="bPr" disabled>Print</button></div>
+<div id="stage">
+ <div class="logo" id="lA"></div><div class="logo" id="lB"></div>
+ <div class="name" id="nA"></div><div class="name" id="nB"></div>
+ <div class="tag" id="tag"></div>
+ <div id="vals"></div>
+</div>
+<script>
+const q=new URLSearchParams(location.search),$=s=>document.querySelector(s);
+const room=(q.get("room")||"main").replace(/[^a-zA-Z0-9_-]/g,"").slice(0,50)||"main";
+const API="/.netlify/functions/state?room="+encodeURIComponent(room);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const okUrl=u=>typeof u==="string"&&/^https?:\/\/\S+$/i.test(u),okHex=h=>/^#[0-9a-f]{6}$/i.test(h||"");
+const fmtT=x=>Math.floor(x/60)+":"+String(Math.round(x%60)).padStart(2,"0");
+const BG=q.get("glow")==="1"?"assets/war_stats_bg_glow.jpg":"assets/war_stats_bg.jpg";const st=$("#stage");if(q.get("glow")==="1")st.style.backgroundImage="url("+BG+")";if(q.get("bg")==="0")st.style.backgroundImage="none";   // ?bg=0 -> text and logos only
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);st.style.left=(innerWidth-1920*s)/2+"px";st.style.top=(innerHeight-1080*s)/2+"px";st.style.setProperty("--s","scale("+s+")");st.style.transform="scale("+s+")"}
+addEventListener("resize",fit);fit();
+
+/* crop transparent padding so every logo fills its box the same way on screen and in the PNG */
+function trim(img){try{
+  const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,c=document.createElement("canvas");c.width=w;c.height=h;
+  const x=c.getContext("2d");x.drawImage(img,0,0);const d=x.getImageData(0,0,w,h).data;let l=w,t=h,r=-1,b=-1;
+  for(let y=0;y<h;y++)for(let i=0;i<w;i++)if(d[(y*w+i)*4+3]>12){if(i<l)l=i;if(i>r)r=i;if(y<t)t=y;if(y>b)b=y}
+  if(r<0||(l===0&&t===0&&r===w-1&&b===h-1))return img;
+  const o=document.createElement("canvas");o.width=r-l+1;o.height=b-t+1;o.getContext("2d").drawImage(c,l,t,o.width,o.height,0,0,o.width,o.height);return o}catch(e){return img}}
+const loadImg=u=>new Promise(res=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>res(i);i.onerror=()=>res(null);i.src=u});
+function mark(el,t,k){const c=okHex(t.color)?t.color:"#ffd23a",i=(t.name||t.org||k).trim().charAt(0).toUpperCase()||k;
+  el.style.setProperty("--c",c);el.innerHTML=okUrl(t.logo)?`<img src="${esc(t.logo)}" alt="${esc(i)}" onerror="this.replaceWith(document.createTextNode(this.alt))">`:esc(i);
+  const im=el.querySelector("img");if(im)loadImg(t.logo).then(o=>{if(!o)return;const c=trim(o);if(c!==o&&el.querySelector("img")===im)im.src=c.toDataURL()})}
+function fitName(el){el.style.fontSize="";let f=60;while(el.scrollWidth>el.clientWidth&&f>24){f--;el.style.fontSize=f+"px"}}
+let shown=null,ht=null;
+function show(p){
+  clearTimeout(ht);
+  mark($("#lA"),p.A,"A");mark($("#lB"),p.B,"B");
+  $("#nA").textContent=p.A.name||"Team A";$("#nB").textContent=p.B.name||"Team B";
+  const w=q.get("win")==="1"?p.winner:null,cell=(k,cls,row,txt)=>`<div class="v ${cls} r${row}${w===k?" w":""}">${txt}</div>`;
+  const f2=x=>(+Number(x).toFixed(2))+"%";
+  $("#vals").innerHTML=cell("A","cA",1,p.A.stars)+cell("B","cB",1,p.B.stars)+cell("A","cA",2,f2(p.A.avg))+cell("B","cB",2,f2(p.B.avg))+cell("A","cA",3,fmtT(p.A.time||0))+cell("B","cB",3,fmtT(p.B.time||0));
+  const wn=p.winner;$("#tag").textContent=wn==="draw"?"MATCH DRAW":wn?(wn==="A"?p.A.name:p.B.name)+" WINS":"";
+  st.className="";void st.offsetWidth;st.className="show"+(q.get("win")==="1"?" showtag":"");fitName($("#nA"));fitName($("#nB"));shown=p.id;cur=p;$("#bDl").disabled=$("#bPr").disabled=false;
+}
+function hide(){if(shown===null)return;shown=null;cur=null;$("#bDl").disabled=$("#bPr").disabled=true;st.className="hide";ht=setTimeout(()=>st.className="",450)}
+async function poll(){
+  try{const r=await fetch(API+"&t="+Date.now(),{cache:"no-store"});
+    if(r.ok){const j=await r.json(),p=j.state&&j.state.published;if(p&&p.id!==shown)show(p);else if(!p)hide()}}catch(e){}
+  setTimeout(poll,1000)}
+
+/* ---------- print / download ---------- */
+let cur=null;
+if(q.get("tools")==="1")document.body.classList.add("tools");
+const msg=t=>{$("#msg").textContent=t||""};
+async function render(p){
+  const W=1920,H=1080,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  await Promise.all([document.fonts.load("78px Anton"),document.fonts.load("60px Anton")]);
+  let miss=0;
+  if(q.get("bg")!=="0"){const bg=await loadImg(BG);if(bg)x.drawImage(bg,0,0,W,H)}
+  const w=q.get("win")==="1"?p.winner:null,f2=v=>(+Number(v).toFixed(2))+"%";
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.textBaseline="middle";x.letterSpacing="1px";x.font="78px Anton";
+  const rows=[[547,"stars",v=>v],[658,"avg",f2],[771,"time",v=>fmtT(v||0)]];
+  for(const k of ["A","B"]){
+    x.textAlign=k==="A"?"right":"left";const px=k==="A"?887:1031;
+    for(const [y,f,fn] of rows){
+      x.shadowColor="rgba(0,0,0,.45)";x.shadowOffsetY=4;x.shadowBlur=0;
+      x.fillStyle=w===k?"#ffd23a":"#fff";x.fillText(String(fn(p[k][f])),px,y+3);
+    }
+  }
+  x.shadowColor="transparent";x.shadowOffsetY=0;
+  for(const k of ["A","B"]){
+    const t=p[k],cx=k==="A"?418:1500;
+    // logo, fitted inside 430x230
+    const by=505;let img=okUrl(t.logo)?await loadImg(t.logo):null;if(img)img=trim(img);
+    if(img){const r=Math.min(370/img.width,180/img.height),dw=img.width*r,dh=img.height*r;x.drawImage(img,cx-dw/2,by+(180-dh)/2,dw,dh)}
+    else{if(okUrl(t.logo))miss++;x.font="120px Anton";x.textAlign="center";x.letterSpacing="0px";x.fillStyle=okHex(t.color)?t.color:"#ffd23a";
+      x.fillText((t.name||t.org||k).trim().charAt(0).toUpperCase()||k,cx,by+90)}
+    // name, gold gradient, shrink to fit 560px
+    const nm=(t.name||"Team "+k).toUpperCase();let fs=60;x.letterSpacing="3px";
+    do{x.font=fs+"px Anton";fs--}while(x.measureText(nm).width>560&&fs>24);
+    const g=x.createLinearGradient(0,706,0,780);g.addColorStop(0,"#ffe58a");g.addColorStop(.55,"#f0b92e");g.addColorStop(1,"#b9801a");
+    x.textAlign="center";x.shadowColor="rgba(0,0,0,.55)";x.shadowOffsetY=3;x.fillStyle=g;x.fillText(nm,cx,743+2);x.shadowColor="transparent";x.shadowOffsetY=0;
+  }
+  if(q.get("win")==="1"){const wn=p.winner;if(wn){x.font="34px Anton";x.letterSpacing="10px";x.textAlign="center";x.fillStyle="#ffd23a";
+    x.fillText(wn==="draw"?"MATCH DRAW":((wn==="A"?p.A.name:p.B.name)||"").toUpperCase()+" WINS",W/2,897)}}
+  return {c,miss};
+}
+$("#bDl").onclick=async()=>{
+  if(!cur)return;msg("Preparing PNG...");
+  try{
+    const {c,miss}=await render(cur);
+    const blob=await new Promise((res,rej)=>{try{c.toBlob(b=>b?res(b):rej(new Error("empty")),"image/png")}catch(e){rej(e)}});
+    const a=document.createElement("a"),nm=s=>String(s||"").replace(/[^a-z0-9]+/gi,"_").replace(/^_|_$/g,"");
+    a.href=URL.createObjectURL(blob);a.download=`WarStats_${nm(cur.A.name)||"A"}_vs_${nm(cur.B.name)||"B"}.png`;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    msg(miss?"Saved. A logo host blocked embedding, so a letter was used instead.":"Downloaded.");
+  }catch(e){msg("Download failed: "+(e.message||e))}
+};
+$("#bPr").onclick=()=>{if(!cur)return;msg("");window.print()};
+poll();
+</script></body></html>

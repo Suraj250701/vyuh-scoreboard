@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stream Frame</title><link rel="stylesheet" href="fonts.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:transparent}
+body.preview{background:#222 repeating-linear-gradient(135deg,#2c2c2c 0 40px,#222 40px 80px)}
+#stage{position:absolute;width:1280px;height:720px;transform-origin:0 0}
+body.frame #stage{background:url(assets/stream_frame.png) 0 0/100% 100%}
+body.pills .p{background:#fff}
+.p{position:absolute;width:93px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font:800 17px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.5px;color:#111;font-variant-numeric:tabular-nums;
+  box-shadow:inset 6px 0 0 var(--c,transparent)}
+.p.h{height:19px}.cA{left:994px}.cB{left:1149px}.r1{top:275px}.r2{top:313px}.r3{top:356px}
+</style></head><body>
+<div id="stage"></div>
+<script>
+const q=new URLSearchParams(location.search),$=s=>document.querySelector(s);
+if(q.get("preview")==="1")document.body.classList.add("preview");
+if(q.get("frame")==="1")document.body.classList.add("frame");   // draw the full frame image too
+if(q.get("pills")==="1")document.body.classList.add("pills");   // draw white pills too
+const live=q.get("live")!=="0";   // ?live=0 -> only show the published result
+const room=(q.get("room")||"main").replace(/[^a-zA-Z0-9_-]/g,"").slice(0,50)||"main";
+const API="/.netlify/functions/state?room="+encodeURIComponent(room);
+const okHex=h=>/^#[0-9a-f]{6}$/i.test(h||"");
+const fmtT=x=>Math.floor(x/60)+":"+String(Math.round(x%60)).padStart(2,"0");
+const tsec=v=>{v=String(v??"").trim();const m=v.match(/^(\d+):(\d{1,2})$/);return m?+m[1]*60+Math.min(59,+m[2]):/^\d+$/.test(v)?+v:0};
+const stage=$("#stage");
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.left=(innerWidth-1280*s)/2+"px";stage.style.top=(innerHeight-720*s)/2+"px";stage.style.transform="scale("+s+")"}
+addEventListener("resize",fit);fit();
+const cells={};
+["A","B"].forEach(k=>[1,2,3].forEach(r=>{const d=document.createElement("div");d.className=`p c${k} r${r}`+(r===2?" h":"");stage.appendChild(d);cells[k+r]=d}));
+function liveStats(t,n){let s=0,d=0,tm=0,timed=0,started=0;
+  for(let i=0;i<n;i++){const a=(t.a||[])[i]||[];s+=Number(a[0])||0;d+=Number(a[1])||0;if(tsec(a[2])>0){tm+=tsec(a[2]);timed++}if(a[0]!==""&&a[0]!=null||a[1]!==""&&a[1]!=null)started++}
+  const ps=Math.max(0,Number((t.pen||{}).s)||0),pd=Math.max(0,Number((t.pen||{}).d)||0);   // optional penalty
+  d=Math.max(0,d-pd);s=Math.max(0,s-ps);
+  return{stars:s,avg:d/n,time:timed?tm/timed:0}}   // % = sum of each attack's share of the team (attack % / team size)
+function render(state){
+  const p=state&&state.published,src=live&&state?state:null;
+  let A,B;
+  if(src){const n=[3,5,10].includes(+src.format)?+src.format:5;A=liveStats(src.A||{},n);B=liveStats(src.B||{},n)}
+  else if(p){A=p.A;B=p.B}
+  else{A=B={stars:0,avg:0,time:0}}
+  const cA=state&&state.A&&okHex(state.A.color)?state.A.color:"",cB=state&&state.B&&okHex(state.B.color)?state.B.color:"";
+  const f2=x=>(+Number(x).toFixed(2))+"%";
+  const set=(k,vals,c)=>{[vals.stars,f2(vals.avg),fmtT(vals.time||0)].forEach((v,i)=>{const e=cells[k+(i+1)];if(e.textContent!==String(v))e.textContent=v;if(c)e.style.setProperty("--c",c)})};
+  set("A",A,cA);set("B",B,cB);
+}
+async function poll(){
+  try{const r=await fetch(API+"&t="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json();render(j.state)}}catch(e){}
+  setTimeout(poll,1000)}
+render(null);poll();
+</script></body></html>

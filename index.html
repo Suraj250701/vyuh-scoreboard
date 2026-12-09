@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Match Control — Tournament Scorecard</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{
+  --bg:#060607;--s1:#0e0f12;--s2:#15171c;--s3:#1d2027;--line:#262a33;--line2:#394050;
+  --acc:#c6ff1a;--acc2:color-mix(in srgb,var(--acc) 55%,#fff);--on:#060607;--onc:#060607;--t:#f3f5f8;--m:#8b919e;--ok:#c6ff1a;--bad:#ff4d5e;--warn:#ffb020;
+  --ca:#18d4ff;--cb:#ff3d5a;
+  --disp:'Barlow Condensed','Arial Narrow',Impact,sans-serif;--body:'Barlow',Arial,sans-serif;
+  --sk:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--t);font-family:var(--body);font-size:16px;font-weight:600;min-height:100vh;
+  background:
+   radial-gradient(700px 380px at 0% 0%,rgba(198,255,26,.09),transparent 65%),
+   repeating-linear-gradient(115deg,rgba(255,255,255,.022) 0 2px,transparent 2px 26px),var(--bg)}
+.w{max-width:1280px;margin:auto;padding:14px 16px 60px}
+button,input{font-family:inherit}
+input{background:#08090b;border:0;border-bottom:2px solid var(--line2);color:var(--t);padding:10px 11px;border-radius:0;width:100%;font-size:17px;font-weight:600;transition:border-color .15s,background .15s}
+input::placeholder{color:#4a505c}
+input:focus{outline:none;border-bottom-color:var(--acc);background:#0d0f12}
+input[type=number]::-webkit-inner-spin-button{display:none}input[type=number]{-moz-appearance:textfield}
+.lbl,.meta label{display:block;color:var(--m);font:700 12px var(--disp);letter-spacing:2.4px;margin-bottom:4px;text-transform:uppercase}
+
+/* top bar */
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:6px 0 16px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:48px;height:44px;background:var(--acc);clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);display:grid;place-items:center;color:var(--on);font:800 italic 28px var(--disp);overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:contain;background:#000}
+.brand small{display:block;color:var(--acc);font:700 13px var(--disp);letter-spacing:4px}
+.brand b{display:block;font:800 italic 32px/1 var(--disp);letter-spacing:1px;text-transform:uppercase}
+.room{display:flex;gap:8px;align-items:center}
+.room input{width:170px;text-align:center;border:1px solid var(--line2);border-bottom-width:2px}
+.btn{border:0;cursor:pointer;font:800 italic 17px var(--disp);letter-spacing:1.5px;text-transform:uppercase;padding:12px 26px;color:var(--on);background:var(--acc);
+  clip-path:var(--sk);transition:filter .15s,transform .1s}
+.btn:hover{filter:brightness(1.1)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:var(--s3);color:var(--t)}
+.btn.danger{background:#2c1218;color:#ff7a89}
+.btn:disabled{background:#16181d;color:#4a505c;cursor:not-allowed;filter:none}
+.pill{font:700 13px var(--disp);letter-spacing:2px;padding:7px 14px;background:var(--s2);color:var(--m);white-space:nowrap;clip-path:var(--sk);text-transform:uppercase}
+.pill.live{color:var(--acc)}.pill.error{color:var(--bad)}
+
+/* meta row */
+.meta{display:grid;grid-template-columns:1fr 1.3fr 1fr auto;gap:14px;align-items:end;margin:4px 0 12px}
+.brandrow{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:end;margin:0 0 22px;padding:12px 14px;background:var(--s1);border-left:4px solid var(--acc)}
+.sw{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sw input[type=color]{width:44px;height:36px;padding:2px;border:0;background:var(--s3);cursor:pointer}
+.sw button{width:30px;height:30px;border:2px solid transparent;cursor:pointer;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.sw button:hover{border-color:#fff}
+.thead .lrow{grid-column:1/-1}
+.fmt{display:flex;gap:4px}
+.fmt button{background:var(--s2);border:0;color:var(--m);font:800 italic 22px var(--disp);letter-spacing:1px;padding:7px 26px;cursor:pointer;clip-path:var(--sk);transition:all .15s}
+.fmt button.on{background:var(--acc);color:var(--on)}
+.fmt button:not(.on):hover{color:var(--t);background:var(--s3)}
+
+/* scoreboard hero */
+.hero{position:relative;margin-bottom:22px}
+.hero-tag{display:inline-block;background:var(--s3);color:var(--acc);font:700 12px var(--disp);letter-spacing:3px;padding:4px 18px 4px 12px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);margin-bottom:6px}
+.hero-grid{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;min-height:116px}
+.hside{position:relative;display:flex;align-items:center;gap:18px;padding:12px 56px 12px 24px;min-width:0;
+  background:linear-gradient(100deg,color-mix(in srgb,var(--c) 34%,#0a0b0d),#0a0b0d 75%);
+  clip-path:polygon(0 0,100% 0,calc(100% - 34px) 100%,0 100%)}
+.hside::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--c)}
+.hside.R{flex-direction:row-reverse;text-align:right;padding:12px 24px 12px 56px;
+  background:linear-gradient(260deg,color-mix(in srgb,var(--c) 34%,#0a0b0d),#0a0b0d 75%);
+  clip-path:polygon(34px 0,100% 0,100% 100%,0 100%)}
+.hside.R::before{left:auto;right:0}
+.hside.lead::after{content:"WINNER";position:absolute;top:0;left:10px;background:var(--acc);color:var(--on);font:800 italic 13px var(--disp);letter-spacing:3px;padding:2px 14px 2px 10px}
+.hside.R.lead::after{left:auto;right:10px;padding:2px 10px 2px 14px}
+.badge{flex:none;width:64px;height:64px;display:grid;place-items:center;font:800 italic 36px var(--disp);color:var(--onc);background:var(--c);clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);overflow:hidden}
+.badge img{width:100%;height:100%;object-fit:contain}
+.hinfo{flex:1;min-width:0}
+.hinfo small{display:block;color:var(--m);font:700 13px var(--disp);letter-spacing:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:16px;text-transform:uppercase}
+.hinfo h2{margin:0;font:800 italic 38px/1 var(--disp);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.havg{margin-top:5px;font:700 14px var(--disp);letter-spacing:2px;color:var(--m)}
+.havg b{color:var(--t);font-size:20px;margin-left:6px}
+.hscore{display:flex;align-items:center;gap:6px;background:#000;padding:0 26px;margin:0 -14px;position:relative;z-index:2;clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 100%,0 100%)}
+.hscore b{font:800 italic 86px/1 var(--disp);color:var(--acc);min-width:62px;text-align:center;font-variant-numeric:tabular-nums;text-shadow:0 0 28px rgba(198,255,26,.35)}
+.hscore i{font:800 italic 40px var(--disp);color:var(--m);padding:0 4px}
+
+/* team panels */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.team{background:var(--s1);position:relative}
+.team::before{content:"";display:block;height:6px;background:var(--c);clip-path:polygon(0 0,100% 0,calc(100% - 20px) 100%,0 100%)}
+.thead{padding:14px;display:grid;grid-template-columns:1fr 1fr 48px;gap:12px;align-items:end;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,transparent),transparent)}
+.thead input[type=color]{padding:2px;height:44px;cursor:pointer;border:0;background:var(--s3)}
+.tprog{display:flex;justify-content:space-between;padding:7px 14px;background:var(--s2);font:700 13px var(--disp);letter-spacing:2.5px;color:var(--m)}
+.tprog b{color:var(--acc);font-size:16px}
+.row{display:grid;grid-template-columns:30px 1fr 156px 92px 78px;gap:8px;align-items:center;padding:7px 14px 7px 11px;border-bottom:1px solid #15171c;border-left:3px solid transparent;transition:background .2s}
+.row.done{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 10%,transparent),transparent);border-left-color:var(--c)}
+.idx{font:800 italic 20px var(--disp);color:#4a505c;text-align:center}
+.row.done .idx{color:var(--c)}
+.tm{text-align:center;padding:10px 4px}
+.stars{display:flex;gap:3px}
+.stars button{flex:1;background:#08090b;border:0;color:#4a505c;font:800 italic 17px var(--disp);padding:8px 0;cursor:pointer;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);transition:all .12s}
+.stars button:hover{background:var(--s3);color:var(--t)}
+.stars button.on{background:var(--acc);color:var(--on)}
+.pct{position:relative}.pct input{padding-right:24px;text-align:right}
+.pct span{position:absolute;right:9px;top:50%;transform:translateY(-50%);color:var(--m);pointer-events:none}
+.tstats{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:#000;margin-top:2px}
+.tstat{background:var(--s2);padding:10px 12px}
+.tstat small{display:block;color:var(--m);font:700 12px var(--disp);letter-spacing:2px}
+.tstat b{display:block;font:800 italic 26px/1 var(--disp);color:var(--t);margin-top:4px}
+
+/* optional penalty panel */
+.pen{background:var(--s1);border-top:1px solid #15171c}
+.pen summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:9px 14px;font:700 13px var(--disp);letter-spacing:2.5px;color:var(--m);text-transform:uppercase;user-select:none}
+.pen summary::-webkit-details-marker{display:none}
+.pen summary::before{content:"+";display:inline-block;width:16px;color:var(--acc);font-size:18px;line-height:1}
+.pen[open] summary::before{content:"\2212"}
+.pen summary span{flex:1}
+.pen summary b{font:800 italic 16px var(--disp);letter-spacing:1.5px;color:var(--m)}
+.pen.on summary b{color:var(--bad)}
+.pen.on summary{color:var(--t)}
+.pengrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:4px 14px 8px}
+.pengrid .penr{grid-column:1/-1}
+.penhelp{padding:0 14px 12px;color:var(--m);font-size:13px;font-weight:500;line-height:1.4}
+.penhelp b{color:var(--bad)}
+
+/* publish bar */
+.pub{margin-top:22px;background:var(--s1);border-left:8px solid var(--line2);padding:20px 24px;display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center;position:relative}
+.pub.ready{border-left-color:var(--acc);background:linear-gradient(90deg,rgba(198,255,26,.10),var(--s1) 55%)}
+.pub h3{margin:0 0 2px;font:800 italic 36px/1 var(--disp);color:var(--t);text-transform:uppercase;letter-spacing:.5px}
+.pub.ready h3{color:var(--acc)}
+.pub p{margin:0;color:var(--m);font-size:17px}
+.bar{height:8px;background:#08090b;margin-top:14px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.pubstate{display:inline-block;margin-top:12px;font:700 13px var(--disp);letter-spacing:2px;padding:5px 12px;text-transform:uppercase}
+.pubstate.none{background:#16181d;color:var(--m)}
+.pubstate.sync{background:rgba(198,255,26,.14);color:var(--acc)}
+.pubstate.stale{background:rgba(255,176,32,.14);color:var(--warn)}
+.pubbtns{display:flex;flex-direction:column;gap:8px;min-width:260px}
+.pubbtns .btn{width:100%;text-align:center}
+.btn.big{font-size:26px;padding:16px 22px}
+.pubrow{display:flex;gap:8px}.pubrow .btn{font-size:15px;padding:10px 12px}
+
+/* overlay links */
+.links{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.link{background:var(--s1);padding:12px 14px}
+.link .r{display:flex;gap:8px}.link input{font-size:14px;color:var(--m)}
+.link .btn{padding:9px 20px;font-size:15px}
+.note{margin-top:20px;color:var(--m);font-size:15px;line-height:1.5;border-left:3px solid var(--acc);padding-left:14px}
+.note b{color:var(--t)}
+
+/* discord post */
+.dc{margin-top:22px;background:var(--s1);border-left:8px solid #5865f2;padding:16px 20px}
+.dc h4{margin:0 0 10px;font:800 italic 24px var(--disp);letter-spacing:1px;text-transform:uppercase}
+.dc .dch{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.dc label.chk{display:flex;gap:8px;align-items:center;color:var(--t);font:700 15px var(--disp);letter-spacing:2px;text-transform:uppercase;cursor:pointer}
+.dc input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);padding:0}
+.dc select{background:#08090b;border:0;border-bottom:2px solid var(--line2);color:var(--t);padding:11px;width:100%;font:600 16px var(--body)}
+.dc .dcg{display:grid;grid-template-columns:1.4fr .9fr 1fr auto auto;gap:12px;align-items:end}
+.dc .dcg .btn{padding:10px 18px;font-size:15px}
+.dc .hint{margin-top:10px;color:var(--m);font-size:13px;font-weight:500;line-height:1.4}
+@media(max-width:980px){.dc .dcg{grid-template-columns:1fr}}
+
+@media(max-width:980px){
+  .brandrow{grid-template-columns:1fr}.meta{grid-template-columns:1fr 1fr}
+  .grid{grid-template-columns:1fr}.links{grid-template-columns:1fr}
+  .meta{grid-template-columns:1fr 1fr}.meta .fmtwrap{grid-column:1/-1}
+  .pub{grid-template-columns:1fr}.pubbtns{min-width:0}
+  .hero-grid{grid-template-columns:1fr;gap:4px}
+  .hscore{order:-1;margin:0;justify-content:center;padding:6px}
+  .hside,.hside.R{clip-path:none;flex-direction:row;text-align:left;padding:12px 16px 12px 24px}.hside.R::before{left:0;right:auto}
+  .hside.R.lead::after{left:10px;right:auto}
+}
+@media(max-width:560px){
+  .row{grid-template-columns:22px 1fr 112px 70px 60px;gap:4px;padding:6px 8px 6px 6px}
+  .row input{font-size:15px;padding:8px 6px}
+  .tstats{grid-template-columns:1fr 1fr}.hinfo h2{font-size:26px}.hscore b{font-size:60px}
+  .thead{grid-template-columns:1fr 1fr 44px;padding:10px}.btn.big{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="w">
+
+<div class="top">
+  <div class="brand"><div class="logo" id="brandLogo">★</div><div><small id="brandSmall">TOURNAMENT SCORECARD</small><b>Match Control</b></div></div>
+  <div class="room">
+    <input id="roomInput" placeholder="Room name" autocomplete="off">
+    <button class="btn ghost" id="joinBtn">JOIN ROOM</button>
+    <span id="status" class="pill">CONNECTING…</span>
+  </div>
+</div>
+
+<div class="meta">
+  <div><label for="organizer">ORGANISER</label><input id="organizer" data-b="organizer" placeholder="e.g. Your Esports Org" autocomplete="off"></div>
+  <div><label for="tournament">TOURNAMENT</label><input id="tournament" data-b="tournament" placeholder="Tournament name" autocomplete="off"></div>
+  <div><label for="round">ROUND / MATCH</label><input id="round" data-b="round" placeholder="e.g. Quarter Final 2" autocomplete="off"></div>
+  <div class="fmtwrap"><span class="lbl">FORMAT</span>
+    <div class="fmt" id="fmt"><button data-n="3">3v3</button><button data-n="5">5v5</button><button data-n="10">10v10</button></div>
+  </div>
+</div>
+<div class="brandrow">
+  <div><span class="lbl">ACCENT COLOUR</span><div class="sw"><input type="color" data-b="accent" aria-label="Accent colour">
+    <span id="swatches"></span></div></div>
+  <div><span class="lbl">TOURNAMENT LOGO URL (OPTIONAL)</span><input data-b="logo" placeholder="https://…/logo.png" autocomplete="off"></div>
+</div>
+
+<div class="hero">
+  <span class="hero-tag">LIVE DRAFT PREVIEW — NOT ON STREAM</span>
+  <div class="hero-grid">
+    <div class="hside L" id="hA"><div class="badge" id="hA-badge"></div>
+      <div class="hinfo"><small id="hA-org"></small><h2 id="hA-name"></h2><div class="havg">AVG DESTR.<b id="hA-avg">0.00%</b></div></div>
+    </div>
+    <div class="hscore"><b id="hA-stars">0</b><i>★</i><b id="hB-stars">0</b></div>
+    <div class="hside R" id="hB"><div class="badge" id="hB-badge"></div>
+      <div class="hinfo"><small id="hB-org"></small><h2 id="hB-name"></h2><div class="havg">AVG DESTR.<b id="hB-avg">0.00%</b></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="grid" id="app"></div>
+
+<div class="pub" id="pub">
+  <div>
+    <h3 id="winner">ENTER ALL RESULTS</h3>
+    <p id="detail">Winner: Total Stars → Total Destruction → Avg Time</p>
+    <div class="bar"><i id="barfill"></i></div>
+    <span class="pubstate none" id="pubstate">NOT PUBLISHED — OVERLAY HIDDEN</span>
+  </div>
+  <div class="pubbtns">
+    <button class="btn big" id="pubBtn" disabled>PUBLISH RESULT</button>
+    <div class="pubrow">
+      <button class="btn ghost" id="hideBtn">HIDE OVERLAY</button>
+      <button class="btn danger" id="resetBtn">RESET</button>
+    </div>
+  </div>
+</div>
+
+<div class="links">
+  <div class="link"><span class="lbl">OVERLAY — FULL SCORECARD (OBS BROWSER SOURCE 1920×1080)</span><div class="r"><input id="linkFull" readonly><button class="btn ghost" data-copy="linkFull">COPY</button></div></div>
+  <div class="link"><span class="lbl">OVERLAY — COMPACT SCORE BAR</span><div class="r"><input id="linkBug" readonly><button class="btn ghost" data-copy="linkBug">COPY</button></div></div>
+  <div class="link"><span class="lbl">WAR STATS GRAPHIC (1280×720 / 1920×1080) — SHOWS ON PUBLISH</span><div class="r"><input id="linkWar" readonly><button class="btn ghost" data-copy="linkWar">COPY</button><button class="btn ghost" id="btnWarTools">PRINT / DOWNLOAD</button></div></div>
+  <div class="link"><span class="lbl">STREAM FRAME + LIVE SIDE STATS (1280×720 / 1920×1080)</span><div class="r"><input id="linkStream" readonly><button class="btn ghost" data-copy="linkStream">COPY</button></div></div>
+</div>
+
+<div class="dc" id="dc">
+  <div class="dch"><h4>Discord result post</h4>
+    <label class="chk"><input type="checkbox" id="dcOn"> Post to Discord on publish</label>
+    <span class="pubstate none" id="dcState">DISCORD: NOT POSTED</span></div>
+  <div class="dcg">
+    <div><span class="lbl">BOT URL</span><input id="dcUrl" placeholder="https://your-bot.up.railway.app" autocomplete="off"></div>
+    <div><span class="lbl">IMAGE</span><select id="dcImg"><option value="war">War Stats graphic</option><option value="result">Full scorecard (players)</option></select></div>
+    <div><span class="lbl">PUBLISH KEY</span><input id="dcKey" type="password" placeholder="RESULT_API_KEY" autocomplete="off"></div>
+    <button class="btn ghost" id="dcTest" type="button">TEST</button>
+    <button class="btn ghost" id="dcRepost" type="button">POST AGAIN</button>
+  </div>
+  <div class="hint">Saved in this browser only. Pressing PUBLISH RESULT posts the "New match result" embed with the round name and the image chosen above (default: your War Stats graphic); UPDATE OVERLAY after a correction edits that same Discord message. POST AGAIN sends a fresh message.</div>
+</div>
+
+<div class="note">Enter attacks freely — nothing goes to the overlay while you type. Once every attack of both teams is filled (and any optional penalties set), press <b>PUBLISH RESULT</b> and the whole scorecard updates on the overlay in one go. Edit later and press <b>UPDATE OVERLAY</b> to push the correction.</div>
+
+</div>
+
+<script src="bot-config.js"></script>
+<script src="result-image.js"></script>
+<script>
+const SIZES=[3,5,10],MAX=10;
+const DEF={A:{name:"Team A",color:"#35d0ff"},B:{name:"Team B",color:"#ff4d6d"}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cleanRoom=v=>(v||"main").replace(/[^a-zA-Z0-9_-]/g,"").slice(0,50)||"main";
+const roomId=cleanRoom(new URLSearchParams(location.search).get("room"));
+const API="/.netlify/functions/state?room="+encodeURIComponent(roomId);
+
+/* ---------- state ---------- */
+function blankTeam(k){return{org:"",name:DEF[k].name,color:DEF[k].color,logo:"",p:Array(MAX).fill(""),a:Array.from({length:MAX},()=>["","",""]),pen:{s:"",d:"",r:""}}}
+function blankState(){return{format:5,organizer:"",tournament:"",round:"",accent:"#c6ff1a",logo:"",A:blankTeam("A"),B:blankTeam("B"),published:null,discord:null}}
+const safeUrl=u=>typeof u==='string'&&/^https?:\/\/\S+$/i.test(u.trim())?u.trim():'';
+const onColor=h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>150?'#060607':'#ffffff'};
+function normalize(d){
+  const s=blankState();if(!d||typeof d!=="object")return s;
+  s.format=SIZES.includes(+d.format)?+d.format:5;
+  if(typeof d.tournament==="string")s.tournament=d.tournament;
+  if(typeof d.organizer==="string")s.organizer=d.organizer;
+  if(/^#[0-9a-f]{6}$/i.test(d.accent||""))s.accent=d.accent;
+  s.logo=safeUrl(d.logo);
+  if(typeof d.round==="string")s.round=d.round;
+  ["A","B"].forEach(k=>{
+    const t=d[k]||{},o=s[k];
+    if(typeof t.name==="string")o.name=t.name;
+    if(typeof t.org==="string")o.org=t.org;
+    o.logo=safeUrl(t.logo);
+    if(/^#[0-9a-f]{6}$/i.test(t.color||""))o.color=t.color;
+    if(Array.isArray(t.p))t.p.slice(0,MAX).forEach((v,i)=>o.p[i]=String(v??""));
+    if(t.pen&&typeof t.pen==="object"){
+      const pn=v=>{const x=Number(v);return v===""||v==null||!isFinite(x)||x<=0?"":String(v)};
+      o.pen={s:pn(t.pen.s),d:pn(t.pen.d),r:typeof t.pen.r==="string"?t.pen.r.slice(0,80):""};
+    }
+    if(Array.isArray(t.a))t.a.slice(0,MAX).forEach((v,i)=>{if(Array.isArray(v))o.a[i]=[v[0]??"",v[1]??"",v[2]??""]});
+  });
+  s.published=d.published&&typeof d.published==="object"?d.published:null;
+  s.discord=d.discord&&typeof d.discord==="object"&&typeof d.discord.messageId==="string"?{messageId:d.discord.messageId.slice(0,30),key:String(d.discord.key||"").slice(0,300)}:null;
+  return s;
+}
+let S=blankState(),built=false;
+
+const get=(p)=>p.split(".").reduce((o,k)=>o?.[k],S);
+function set(p,v){const ks=p.split("."),last=ks.pop();ks.reduce((o,k)=>o[k],S)[last]=v}
+
+/* ---------- calc ---------- */
+const tsec=v=>{v=String(v??"").trim();let m=v.match(/^(\d+):(\d{1,2})$/);return m?+m[1]*60+Math.min(59,+m[2]):/^\d+$/.test(v)?+v:0};
+const fmtT=x=>Math.floor(x/60)+":"+String(Math.round(x%60)).padStart(2,"0");
+function stats(t,n){
+  let stars=0,des=0,started=0,done=0,time=0,timed=0;
+  for(let i=0;i<n;i++){
+    const[s,d,tm]=t.a[i];if(tsec(tm)>0){time+=tsec(tm);timed++}
+    stars+=Number(s)||0;des+=Number(d)||0;
+    if(s!==""||d!=="")started++;
+    if(s!==""&&d!=="")done++;
+  }
+  // optional penalty: deducted from team totals (never below 0)
+  const penS=Math.max(0,Number(t.pen?.s)||0),penD=Math.max(0,Number(t.pen?.d)||0);
+  const aS=Math.max(0,stars-penS),aD=Math.max(0,des-penD);
+  return{time:timed?time/timed:0,stars:aS,des:aD,rawStars:stars,rawDes:des,penS,penD,hasPen:penS>0||penD>0,started,done,avg:aD/n,avgStars:started?aS/started:0};
+}
+function decide(a,b,A,B){
+  const r=decide0(a,b,A,B);
+  if(r.complete&&(a.hasPen||b.hasPen))r.detail+=" \u2022 AFTER PENALTIES";
+  return r;
+}
+function decide0(a,b,A,B){
+  const n=S.format;
+  if(a.done<n||b.done<n)return{complete:false,winner:null,title:"ENTER ALL RESULTS",detail:"Winner: Total Stars → Total Destruction → Avg Time"};
+  const an=A.name||"Team A",bn=B.name||"Team B",f=x=>+x.toFixed(2);
+  if(a.stars!==b.stars){const w=a.stars>b.stars?"A":"B";return{complete:true,winner:w,by:"stars",title:(w==="A"?an:bn)+" WINS",detail:`${Math.max(a.stars,b.stars)}★ vs ${Math.min(a.stars,b.stars)}★`}}
+  if(a.des!==b.des){const w=a.des>b.des?"A":"B";return{complete:true,winner:w,by:"destruction",title:(w==="A"?an:bn)+" WINS ON DESTRUCTION",detail:`Stars tied • ${f(Math.max(a.des,b.des))}% vs ${f(Math.min(a.des,b.des))}%`}}
+  const ta=Math.round(a.time),tb=Math.round(b.time);
+  if(ta>0&&tb>0&&ta!==tb){const w=ta<tb?"A":"B";return{complete:true,winner:w,by:"time",title:(w==="A"?an:bn)+" WINS ON TIME",detail:`Stars & destruction tied \u2022 avg ${fmtT(Math.min(ta,tb))} vs ${fmtT(Math.max(ta,tb))}`}}
+  return{complete:true,winner:"draw",by:"draw",title:"MATCH DRAW",detail:"Both teams have identical results"};
+}
+function sigOf(){
+  const n=S.format,side=t=>({o:t.org,n:t.name,c:t.color,l:t.logo,r:t.a.slice(0,n).map((v,i)=>[t.p[i],v[0],v[1],v[2]]),pn:[t.pen.s,t.pen.d,t.pen.r]});
+  return JSON.stringify({f:n,t:S.tournament,r:S.round,og:S.organizer,ac:S.accent,lg:S.logo,A:side(S.A),B:side(S.B)});
+}
+function snapshot(){
+  const n=S.format,a=stats(S.A,n),b=stats(S.B,n),r=decide(a,b,S.A,S.B);
+  const side=(t,s)=>({org:t.org,name:t.name,color:t.color,logo:t.logo,stars:s.stars,des:s.des,avg:s.avg,time:s.time,rawStars:s.rawStars,rawDes:s.rawDes,pen:s.hasPen?{s:s.penS,d:s.penD,r:t.pen.r||""}:null,
+    rows:t.a.slice(0,n).map((v,i)=>({n:t.p[i],s:Number(v[0])||0,d:Number(v[1])||0,t:tsec(v[2])}))});
+  return{id:Date.now(),format:n,tournament:S.tournament,round:S.round,organizer:S.organizer,accent:S.accent,logo:S.logo,A:side(S.A,a),B:side(S.B,b),
+    winner:r.winner,by:r.by,title:r.title,detail:r.detail,sig:sigOf()};
+}
+
+/* ---------- build / render ---------- */
+function teamHTML(k){
+  const n=S.format;
+  let rows="";
+  for(let i=0;i<n;i++){
+    rows+=`<div class="row" data-k="${k}" data-i="${i}">
+      <span class="idx">${i+1}</span>
+      <input data-b="${k}.p.${i}" placeholder="Player ${i+1}" autocomplete="off">
+      <div class="stars">${[0,1,2,3].map(v=>`<button type="button" data-star="${v}" aria-label="${v} stars">${v}★</button>`).join("")}</div>
+      <div class="pct"><input data-b="${k}.a.${i}.1" type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="0"><span>%</span></div>
+      <input class="tm" data-b="${k}.a.${i}.2" placeholder="m:ss" inputmode="numeric" autocomplete="off" aria-label="Attack time">
+    </div>`;
+  }
+  return`<div class="team" id="team-${k}">
+    <div class="thead">
+      <div><span class="lbl">ORGANISATION</span><input data-b="${k}.org" placeholder="Org / Clan" autocomplete="off"></div>
+      <div><span class="lbl">TEAM NAME</span><input data-b="${k}.name" placeholder="Team name" autocomplete="off"></div>
+      <div><span class="lbl">COL</span><input type="color" data-b="${k}.color"></div>
+      <div class="lrow"><span class="lbl">TEAM LOGO URL (OPTIONAL)</span><input data-b="${k}.logo" placeholder="https://…/team-logo.png" autocomplete="off"></div>
+    </div>
+    <div class="tprog"><span>ATTACKS ENTERED</span><b id="prog-${k}">0/${n}</b></div>
+    ${rows}
+    <details class="pen" id="pen-${k}"${(S[k].pen.s||S[k].pen.d||S[k].pen.r)?" open":""}>
+      <summary><span>PENALTY (OPTIONAL)</span><b id="pensum-${k}">NONE</b></summary>
+      <div class="pengrid">
+        <div><span class="lbl">STARS TO DEDUCT</span><input data-b="${k}.pen.s" type="number" inputmode="numeric" min="0" max="30" step="1" placeholder="0"></div>
+        <div><span class="lbl">DESTRUCTION TO DEDUCT</span><div class="pct"><input data-b="${k}.pen.d" type="number" inputmode="decimal" min="0" max="1000" step="0.01" placeholder="0"><span>%</span></div></div>
+        <div class="penr"><span class="lbl">REASON (OPTIONAL)</span><input data-b="${k}.pen.r" maxlength="80" placeholder="e.g. Late join, rule violation" autocomplete="off"></div>
+      </div>
+      <div class="penhelp">Deducted from this team's <b>totals</b> below (stars and destruction %), then used for the winner, overlay and stream stats. Leave empty for no penalty.</div>
+    </details>
+    <div class="tstats">
+      <div class="tstat"><small>TOTAL STARS</small><b id="ts-${k}">0 ★</b></div>
+      <div class="tstat"><small>AVG STARS</small><b id="tas-${k}">0.00 ★</b></div>
+      <div class="tstat"><small>TOTAL DESTR.</small><b id="td-${k}">0.00%</b></div>
+      <div class="tstat"><small>AVG DESTR.</small><b id="ta-${k}">0.00%</b></div>
+      <div class="tstat"><small>AVG TIME</small><b id="tt-${k}">0:00</b></div>
+    </div></div>`;
+}
+function build(){
+  $("#app").innerHTML=teamHTML("A")+teamHTML("B");
+  built=true;
+}
+function syncInputs(){
+  document.querySelectorAll("[data-b]").forEach(el=>{
+    if(el===document.activeElement)return;
+    const v=get(el.dataset.b);
+    if(el.value!==String(v??""))el.value=v??"";
+  });
+}
+function setMark(el,url,fallback){
+  if(el.dataset.u===url+"|"+fallback)return;el.dataset.u=url+"|"+fallback;
+  el.textContent="";
+  if(url){const im=new Image();im.alt="";im.onerror=()=>{el.textContent=fallback};im.src=url;el.appendChild(im)}else el.textContent=fallback;
+}
+function updateAll(){
+  const n=S.format;
+  document.querySelectorAll("#fmt button").forEach(b=>b.classList.toggle("on",+b.dataset.n===n));
+  const root=document.documentElement.style;
+  root.setProperty("--acc",S.accent);root.setProperty("--on",onColor(S.accent));
+  $("#brandSmall").textContent=S.organizer||S.tournament||"TOURNAMENT SCORECARD";
+  setMark($("#brandLogo"),S.logo,(S.tournament||S.organizer||"★").trim().charAt(0).toUpperCase());
+  document.title=(S.tournament?S.tournament+" — ":"")+"Match Control";
+  const st={A:stats(S.A,n),B:stats(S.B,n)},res=decide(st.A,st.B,S.A,S.B);
+  ["A","B"].forEach(k=>{
+    const t=S[k],s=st[k];
+    document.documentElement.style.setProperty("--c"+k.toLowerCase(),t.color);
+    $("#team-"+k).style.setProperty("--c",t.color);
+    $("#h"+k).style.setProperty("--c",t.color);
+    $("#h"+k).style.setProperty("--onc",onColor(t.color));$("#team-"+k).style.setProperty("--onc",onColor(t.color));
+    setMark($("#h"+k+"-badge"),t.logo,(t.name||t.org||k).trim().charAt(0).toUpperCase()||k);
+    $("#h"+k+"-org").textContent=t.org||"\u00a0";
+    $("#h"+k+"-name").textContent=t.name||"Team "+k;
+    $("#h"+k+"-stars").textContent=s.stars;
+    $("#h"+k+"-avg").textContent=s.avg.toFixed(2)+"%";
+    $("#h"+k).classList.toggle("lead",res.complete&&(res.winner===k));
+    $("#prog-"+k).textContent=`${s.done}/${n}`;
+    const pnE=$("#pen-"+k);pnE.classList.toggle("on",s.hasPen);
+    $("#pensum-"+k).textContent=s.hasPen?[s.penS?"\u2212"+(+s.penS.toFixed(2))+"\u2605":"",s.penD?"\u2212"+(+s.penD.toFixed(2))+"%":""].filter(Boolean).join("  "):"NONE";
+    $("#ts-"+k).textContent=s.stars+" ★";
+    $("#tas-"+k).textContent=s.avgStars.toFixed(2)+" ★";
+    $("#td-"+k).textContent=s.des.toFixed(2)+"%";
+    $("#ta-"+k).textContent=s.avg.toFixed(2)+"%";$("#tt-"+k).textContent=fmtT(s.time);
+    document.querySelectorAll(`#team-${k} .row`).forEach(row=>{
+      const i=+row.dataset.i,[sv,dv]=t.a[i];
+      row.classList.toggle("done",sv!==""&&dv!=="");
+      row.querySelectorAll("[data-star]").forEach(b=>b.classList.toggle("on",sv!==""&&+b.dataset.star===+sv));
+    });
+  });
+  // publish panel
+  const total=n*2,done=st.A.done+st.B.done;
+  $("#barfill").style.width=(done/total*100)+"%";
+  $("#winner").textContent=res.title;
+  $("#detail").textContent=res.complete?res.detail:`${done}/${total} attacks entered • ${res.detail}`;
+  $("#pub").classList.toggle("ready",res.complete);
+  const pb=$("#pubBtn"),ps=$("#pubstate"),p=S.published;
+  pb.disabled=!res.complete;
+  const synced=p&&p.sig===sigOf();
+  pb.textContent=!res.complete?`PUBLISH (${done}/${total} ENTERED)`:(p?(synced?"REPUBLISH":"UPDATE OVERLAY"):"PUBLISH RESULT");
+  ps.className="pubstate "+(!p?"none":synced?"sync":"stale");
+  ps.textContent=!p?"NOT PUBLISHED — OVERLAY HIDDEN":synced?"PUBLISHED — OVERLAY SHOWS THIS RESULT":"UNPUBLISHED CHANGES — OVERLAY STILL SHOWS PREVIOUS RESULT";
+  $("#hideBtn").disabled=!p;
+}
+
+/* ---------- events ---------- */
+function touch(){updateAll();queueSave()}
+document.addEventListener("input",e=>{
+  const el=e.target,b=el.dataset.b;if(!b)return;
+  if(el.type==="number"&&el.value!==""){
+    let v=Number(el.value),mx=el.max!==""?Number(el.max):100;
+    if(v>mx){el.value=String(mx)}else if(v<0){el.value="0"}
+  }
+  set(b,el.value);touch();
+});
+document.addEventListener("click",e=>{
+  const sb=e.target.closest("[data-star]");
+  if(sb){
+    const row=sb.closest(".row"),k=row.dataset.k,i=+row.dataset.i,v=sb.dataset.star;
+    const cur=S[k].a[i];
+    cur[0]=(String(cur[0])===v)?"":v;
+    if(v==="3"&&cur[0]==="3"&&cur[1]===""){cur[1]="100";syncInputs()}
+    touch();return;
+  }
+  const ab=e.target.closest("[data-accent]");
+  if(ab){S.accent=ab.dataset.accent;syncInputs();touch();return}
+  const fb=e.target.closest("#fmt button");
+  if(fb){S.format=+fb.dataset.n;build();syncInputs();touch();return}
+  const cb=e.target.closest("[data-copy]");
+  if(cb){const inp=document.getElementById(cb.dataset.copy);inp.select();navigator.clipboard?.writeText(inp.value).catch(()=>document.execCommand("copy"));const o=cb.textContent;cb.textContent="COPIED";setTimeout(()=>cb.textContent=o,1200)}
+});
+$("#pubBtn").addEventListener("click",()=>{
+  S.published=snapshot();updateAll();clearTimeout(saveTimer);save();
+  if($("#dcOn").checked)postDiscord(S.published).catch(dcFail);
+});
+$("#hideBtn").addEventListener("click",()=>{
+  S.published=null;updateAll();clearTimeout(saveTimer);save();
+});
+$("#resetBtn").addEventListener("click",()=>{
+  if(!confirm("Clear all attacks, penalties and player names for both teams?\n(The overlay keeps showing the last published result until you hide it.)"))return;
+  [S.A,S.B].forEach(t=>{t.p=Array(MAX).fill("");t.a=Array.from({length:MAX},()=>["","",""]);t.pen={s:"",d:"",r:""}});
+  S.discord=null;setDc("DISCORD: NOT POSTED","none");
+  syncInputs();touch();
+});
+$("#joinBtn").addEventListener("click",()=>{location.href=location.pathname+"?room="+encodeURIComponent(cleanRoom($("#roomInput").value))});
+$("#roomInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("#joinBtn").click()});
+
+/* ---------- sync ---------- */
+const statusEl=$("#status");
+function setStatus(t,c=""){statusEl.className="pill "+c;statusEl.textContent=t}
+let lastVersion=0,dirty=false,saving=false,saveTimer=null;
+async function api(url,opts){const r=await fetch(url,opts);if(!r.ok)throw new Error(await r.text());return r.json()}
+function queueSave(){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(save,350)}
+async function save(){
+  if(saving){queueSave();return}
+  saving=true;const sent=JSON.stringify(S);
+  try{
+    setStatus("SYNCING…");
+    const r=await api(API,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({state:S})});
+    lastVersion=r.version||lastVersion;
+    dirty=JSON.stringify(S)!==sent;
+    setStatus("LIVE • "+roomId,"live");
+  }catch(e){console.error(e);setStatus("SYNC ERROR","error")}
+  saving=false;
+  if(dirty)queueSave();
+}
+function applyRemote(next){
+  const old=S.format;S=normalize(next);
+  if(!built||old!==S.format)build();
+  syncInputs();updateAll();
+  ["A","B"].forEach(k=>{const p=S[k].pen,d=$("#pen-"+k);if(d&&(p.s||p.d||p.r))d.open=true});
+}
+async function load(){
+  try{
+    const r=await api(API);lastVersion=r.version||0;
+    if(r.state)applyRemote(r.state);else await save();
+    setStatus("LIVE • "+roomId,"live");
+  }catch(e){console.error(e);setStatus("CONNECTION ERROR","error")}
+}
+async function poll(){
+  try{
+    if(!dirty&&!saving){
+      const r=await api(API+"&v="+lastVersion);
+      if(!dirty&&!saving&&r.version>lastVersion&&r.state){lastVersion=r.version;applyRemote(r.state);setStatus("LIVE • "+roomId,"live")}
+    }
+  }catch(e){setStatus("RECONNECTING…","error")}
+  setTimeout(poll,1000);
+}
+
+/* ---------- discord result post ---------- */
+const dcEl=$("#dcState"),LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){return ""}};
+function setDc(t,c="none"){dcEl.className="pubstate "+c;dcEl.textContent=t}
+function dcFail(e){console.error(e);setDc("DISCORD ERROR: "+String(e.message||e).slice(0,90).toUpperCase(),"stale")}
+const dcBase=()=>(LS("dc_url")||window.DISCORD_BOT_URL||"").trim().replace(/\/+$/,"");
+const dcKey=()=>LS("dc_key").trim();
+const matchKey=p=>[p.tournament,p.round,p.A.name,p.B.name].join("|");
+async function dcFetch(path,opts={}){
+  const base=dcBase(),key=dcKey();
+  if(!base||!key)throw new Error("Enter bot URL and publish key");
+  const r=await fetch(base+path,{...opts,headers:{"Content-Type":"application/json","x-api-key":key}});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||j.ok===false)throw new Error(j.error||("HTTP "+r.status));
+  return j;
+}
+async function postDiscord(pub,{forceNew=false}={}){
+  setDc("DISCORD: POSTING…","stale");
+  let image=null;
+  try{image=(await (LS("dc_img")==="result"?renderMatchResult(pub):renderWarStats(pub))).toDataURL("image/png")}catch(e){console.warn("result image failed, posting text only",e)}
+  const {sig,...result}=pub;
+  const mk=matchKey(pub),prev=S.discord&&S.discord.key===mk&&!forceNew?S.discord.messageId:null;
+  const j=await dcFetch("/api/match-result",{method:"POST",body:JSON.stringify({result,image,messageId:prev})});
+  S.discord={messageId:j.messageId,key:mk};queueSave();
+  setDc(j.edited?"DISCORD: MESSAGE UPDATED":"DISCORD: RESULT POSTED"+(image?"":" (NO IMAGE)"),"sync");
+}
+$("#dcUrl").value=LS("dc_url")||window.DISCORD_BOT_URL||"";$("#dcKey").value=LS("dc_key");
+$("#dcOn").checked=LS("dc_on")===""?!!(dcBase()&&dcKey()):LS("dc_on")==="1";
+$("#dcUrl").addEventListener("input",e=>LS("dc_url",e.target.value.trim()));
+$("#dcKey").addEventListener("input",e=>LS("dc_key",e.target.value.trim()));
+$("#dcImg").value=LS("dc_img")==="result"?"result":"war";
+$("#dcImg").addEventListener("change",e=>LS("dc_img",e.target.value));
+$("#dcOn").addEventListener("change",e=>LS("dc_on",e.target.checked?"1":"0"));
+$("#dcTest").addEventListener("click",async()=>{
+  setDc("DISCORD: TESTING…","stale");
+  try{const j=await dcFetch("/api/ping");setDc(j.channel?"DISCORD: CONNECTED • #"+j.channel:"DISCORD: BOT OK BUT CHANNEL NOT FOUND",j.channel?"sync":"stale")}catch(e){dcFail(e)}
+});
+$("#dcRepost").addEventListener("click",()=>{
+  if(!S.published){setDc("DISCORD: PUBLISH A RESULT FIRST","stale");return}
+  postDiscord(S.published,{forceNew:true}).catch(dcFail);
+});
+
+/* ---------- init ---------- */
+const SW=["#c6ff1a","#18d4ff","#ff3d5a","#ff8a1f","#a855ff","#ffd21f","#22e08a","#ffffff"];
+$("#swatches").innerHTML=SW.map(c=>`<button type="button" data-accent="${c}" style="background:${c}" aria-label="${c}"></button>`).join("");
+$("#roomInput").value=roomId;
+const base=new URL("overlay.html",location.href);
+$("#linkFull").value=`${base}?room=${encodeURIComponent(roomId)}`;
+$("#linkBug").value=`${base}?room=${encodeURIComponent(roomId)}&mode=bug`;
+const bw=new URL("war-stats.html",location.href),bs=new URL("stream.html",location.href);
+$("#linkWar").value=`${bw}?room=${encodeURIComponent(roomId)}`;
+$("#linkStream").value=`${bs}?room=${encodeURIComponent(roomId)}`;
+$("#btnWarTools").onclick=()=>window.open(`${bw}?room=${encodeURIComponent(roomId)}&tools=1`,"_blank");
+build();syncInputs();updateAll();
+load().then(poll);
+</script>
+</body>
+</html>
