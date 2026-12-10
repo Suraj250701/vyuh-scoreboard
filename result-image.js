@@ -1,4 +1,4 @@
-/* Match Result image (1600x900) drawn on a canvas, used for the Discord post.
+/* Match Result image (winter scoreboard, 1376 wide, built on assets/ws artwork) drawn on a canvas, used for the Discord post.
    renderMatchResult(snapshot) -> Promise<HTMLCanvasElement>
    Uses the bundled fonts (Anton, Barlow Condensed). Remote logos are loaded with
    crossOrigin; if a host blocks that, a letter badge is drawn instead. */
@@ -61,154 +61,108 @@
   }
 
   async function renderMatchResult(p) {
-    const c = document.createElement("canvas"); c.width = W; c.height = H;
-    const x = c.getContext("2d");
+    const WS = "assets/ws/";
+    const COND = "'Barlow Condensed','Arial Narrow',Impact,sans-serif";
     await Promise.all([
       document.fonts.load("80px Anton"),
       document.fonts.load("700 30px 'Barlow Condensed'"),
       document.fonts.load("800 30px 'Barlow Condensed'")
     ]).catch(() => {});
-    const COND = "'Barlow Condensed','Arial Narrow',Impact,sans-serif";
-    const n = p.format || (p.A.rows || []).length || 5;
-    x.textBaseline = "middle";
+    const n = Math.max(1, p.format || (p.A.rows || []).length || 5);
+    const BH = { first: [113, 56], mid: [108, 53], last: [97, 51] };
+    const kinds = []; for (let i = 0; i < n; i++) kinds.push(n === 1 ? "first" : i === 0 ? "first" : i === n - 1 ? "last" : "mid");
+    const rowsH = kinds.reduce((a, k) => a + BH[k][0], 0), TOP = 276, BOT = 174;
+    const W = 1376, H = TOP + rowsH + BOT;
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.textBaseline = "middle";
 
-    // ---- background
-    let g = x.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, "#0b0907"); g.addColorStop(0.5, "#17110a"); g.addColorStop(1, "#0a0806");
-    x.fillStyle = g; x.fillRect(0, 0, W, H);
-    x.save(); x.globalAlpha = 0.05; x.strokeStyle = "#ffd98a"; x.lineWidth = 2;
-    for (let i = -H; i < W; i += 34) { x.beginPath(); x.moveTo(i, H); x.lineTo(i + H, 0); x.stroke(); }
-    x.restore();
-    g = x.createRadialGradient(W / 2, 380, 40, W / 2, 380, 760);
-    g.addColorStop(0, "rgba(240,185,46,.16)"); g.addColorStop(1, "rgba(240,185,46,0)");
-    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const names = ["b_top", "b_first", "b_mid", "b_synth", "b_last", "b_bot", "star_on", "star_off", "clock", "winner"];
+    const ext = (m) => m.startsWith("b_") ? ".jpg" : ".png";
+    const A = {}; await Promise.all(names.map(async (m) => { A[m] = await loadImg(WS + m + ext(m)); }));
+    if (!A.b_top || !A.b_bot) throw new Error("scoreboard artwork missing (assets/ws)");
 
-    // ---- frame
-    x.strokeStyle = GOLD; x.lineWidth = 4; x.strokeRect(24, 24, W - 48, H - 48);
-    x.lineWidth = 1.5; x.strokeStyle = "rgba(240,185,46,.45)"; x.strokeRect(36, 36, W - 72, H - 72);
-    x.fillStyle = GOLD;
-    [[24, 24], [W - 24, 24], [24, H - 24], [W - 24, H - 24]].forEach(([cx, cy]) => { x.beginPath(); x.arc(cx, cy, 9, 0, 7); x.fill(); });
+    // ---- artwork bands
+    x.drawImage(A.b_top, 0, 0);
+    let y = TOP; const rowY = [];
+    kinds.forEach((k, i) => {
+      const img = k === "first" ? A.b_first : k === "last" ? A.b_last : (i === 1 ? A.b_mid : A.b_synth);
+      if (img) x.drawImage(img, 0, y);
+      rowY.push(y + BH[k][1]); y += BH[k][0];
+    });
+    const FY = y; x.drawImage(A.b_bot, 0, FY);
 
-    // ---- title
-    x.textAlign = "center"; x.shadowColor = "rgba(0,0,0,.6)"; x.shadowOffsetY = 4;
-    x.font = "92px Anton"; x.letterSpacing = "8px"; x.fillStyle = goldGrad(x, 60, 150);
-    x.fillText("MATCH RESULT", W / 2, 100);
-    x.shadowColor = "transparent"; x.shadowOffsetY = 0;
-    const sub = [p.tournament, p.round].filter(Boolean).join("  •  ").toUpperCase();
-    if (sub) {
-      x.fillStyle = "#e9dfc6"; const fs = fitFont(x, sub, 1100, 34, 20, COND, 6, "700");
-      x.font = "700 " + fs + "px " + COND; x.letterSpacing = "6px"; x.fillText(sub, W / 2, 168);
+    // ---- helpers
+    const grad = (y0, y1, stops) => { const g = x.createLinearGradient(0, y0, 0, y1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; };
+    const GOLD = [[0, "#f3dda2"], [0.48, "#d3ae66"], [1, "#9a7030"]];
+    function T(str, px, py, o) {
+      str = String(str); x.save();
+      x.font = o.font; x.letterSpacing = (o.ls || 0) + "px"; x.textAlign = "left";
+      const w = x.measureText(str).width, mx = o.max && w > o.max ? o.max / w : 1, ww = w * mx;
+      const left = o.align === "center" ? px - ww / 2 : o.align === "right" ? px - ww : px;
+      x.translate(left, 0); x.scale(mx, 1);
+      if (o.shadow) { x.shadowColor = o.shadow[0]; x.shadowOffsetX = o.shadow[1] || 0; x.shadowOffsetY = o.shadow[2] || 0; x.shadowBlur = o.shadow[3] || 0; }
+      x.fillStyle = typeof o.fill === "function" ? o.fill() : o.fill; x.fillText(str, 0, py); x.restore();
     }
+    const fmtMS = (s) => Math.floor(s / 60) + ":" + String(Math.round(s % 60)).padStart(2, "0");
+    const SH = (x0, y0, w, h) => { x.beginPath(); x.moveTo(x0 + w / 2, y0); x.lineTo(x0 + w, y0 + h * .11); x.lineTo(x0 + w, y0 + h * .6); x.lineTo(x0 + w / 2, y0 + h); x.lineTo(x0, y0 + h * .6); x.lineTo(x0, y0 + h * .11); x.closePath(); };
 
-    // ---- panels
-    const PY = 214, PH = 500, PW = 640, XL = 64, XR = W - 64 - PW;
-    const hdrH = 104;
-    const winner = p.winner;
-    const sides = [["A", XL, p.A], ["B", XR, p.B]];
-    for (const [k, px, t] of sides) {
-      const col = okHex(t.color) ? t.color : "#f0b92e";
-      const win = winner === k;
-      // panel body
-      x.fillStyle = "rgba(8,7,5,.82)"; x.fillRect(px, PY, PW, PH);
-      x.strokeStyle = win ? GOLD : "rgba(240,185,46,.35)"; x.lineWidth = win ? 3 : 1.5; x.strokeRect(px, PY, PW, PH);
-      // header
-      g = x.createLinearGradient(px, 0, px + PW, 0);
-      g.addColorStop(0, col + "55"); g.addColorStop(1, "rgba(8,7,5,.0)");
-      if (k === "B") { g = x.createLinearGradient(px + PW, 0, px, 0); g.addColorStop(0, col + "55"); g.addColorStop(1, "rgba(8,7,5,0)"); }
-      x.fillStyle = g; x.fillRect(px, PY, PW, hdrH);
-      x.fillStyle = col; x.fillRect(k === "A" ? px : px + PW - 8, PY, 8, hdrH);
-      // logo
-      const lx = k === "A" ? px + 24 : px + PW - 24 - 84;
-      let img = okUrl(t.logo) ? await loadImg(t.logo) : null;
-      if (img) img = trim(img);
-      if (img) {
-        const r = Math.min(84 / img.width, 84 / img.height), dw = img.width * r, dh = img.height * r;
-        x.drawImage(img, lx + (84 - dw) / 2, PY + (hdrH - dh) / 2, dw, dh);
-      } else {
-        x.textAlign = "center"; x.font = "70px Anton"; x.letterSpacing = "0px"; x.fillStyle = col;
-        x.fillText(((t.name || t.org || k).trim().charAt(0) || k).toUpperCase(), lx + 42, PY + hdrH / 2 + 4);
-      }
-      // name + org
-      const tx = k === "A" ? lx + 84 + 20 : px + 24, tw = PW - 24 - 84 - 20 - 24 - 8;
-      x.textAlign = k === "A" ? "left" : "right";
-      const ax = k === "A" ? tx : tx + tw;
+    // ---- title subtitle
+    const sub = [p.tournament, p.round].map((s) => (s || "").trim()).filter(Boolean).join("  \u2022  ").toUpperCase();
+    if (sub) T(sub, 688, 110, { font: "700 23px " + COND, ls: 4, fill: "#f2e2b6", align: "center", max: 400, shadow: ["rgba(0,0,0,.65)", 0, 2, 2] });
+
+    const X = {
+      A: { pl: 84, st: 196, ck: 322, tm: 354, dsR: 545, win: 462, logo: 66, fs: 132, ftm: 272, fdR: 562, fsM: 52, ftM: 78, fdM: 205, pen: 70 },
+      B: { pl: 830, st: 942, ck: 1068, tm: 1100, dsR: 1291, win: 802, logo: 1236, fs: 878, ftm: 1018, fdR: 1308, fsM: 50, ftM: 62, fdM: 188, pen: 816 }
+    };
+    for (const k of ["A", "B"]) {
+      const t = p[k], xx = X[k], col = okHex(t.color) ? t.color : "#35d0ff", win = p.winner === k;
+      // shield + logo
+      SH(xx.logo, 150, 82, 100); x.fillStyle = grad(150, 250, [[0, "#f4e6b0"], [1, "#a98235"]]); x.fill();
+      x.save(); SH(xx.logo + 4, 154, 74, 92); x.clip();
+      const g = x.createLinearGradient(xx.logo, 154, xx.logo + 82, 246); g.addColorStop(0, col); g.addColorStop(1, "#000"); x.fillStyle = col; x.fillRect(xx.logo, 154, 82, 92);
+      x.fillStyle = "rgba(255,255,255,.18)"; x.fillRect(xx.logo, 154, 82, 40); x.fillStyle = "rgba(0,0,0,.28)"; x.fillRect(xx.logo, 210, 82, 40);
+      let img = okUrl(t.logo) ? await loadImg(t.logo) : null; if (img) img = trim(img);
+      if (img) { const r = Math.min(62 / img.width, 62 / img.height), dw = img.width * r, dh = img.height * r; x.drawImage(img, xx.logo + 41 - dw / 2, 192 - dh / 2, dw, dh); }
+      else T(((t.name || t.org || k).trim().charAt(0) || k).toUpperCase(), xx.logo + 41, 197, { font: "46px Anton", fill: "#fff", align: "center" });
+      x.restore();
+      // name / org
       const nm = (t.name || "Team " + k).toUpperCase();
-      x.fillStyle = goldGrad(x, PY + 24, PY + 80);
-      const nfs = fitFont(x, nm, tw, 54, 24, "Anton", 2); x.font = nfs + "px Anton"; x.letterSpacing = "2px";
-      x.fillText(nm, ax, PY + (t.org ? 42 : 54));
-      if (t.org) { x.font = "700 24px " + COND; x.letterSpacing = "4px"; x.fillStyle = "#b8ad92"; x.fillText(String(t.org).toUpperCase(), ax, PY + 82); }
-      if (win) {
-        x.font = "800 italic 20px " + COND; x.letterSpacing = "4px";
-        const wt = "WINNER", ww = x.measureText(wt).width + 28, wx = k === "A" ? px + PW - ww : px;
-        slab(x, wx, PY - 1, ww, 28, 10, GOLD); x.fillStyle = "#1a1206"; x.textAlign = "center"; x.fillText(wt, wx + ww / 2, PY + 14);
-      }
+      const nfill = () => grad(165, 230, GOLD);
+      if (k === "A") { T(nm, 165, 197, { font: "66px Anton", ls: 2, fill: nfill, max: 285, shadow: ["#2d1d06", 0, 3, 0] }); if (t.org) T(String(t.org).toUpperCase(), 168, 150, { font: "700 17px " + COND, ls: 5, fill: "#c9d6e8", max: 280 }); }
+      else { T(nm, 1225, 197, { font: "66px Anton", ls: 2, fill: nfill, max: 225, align: "right", shadow: ["#2d1d06", 0, 3, 0] }); if (t.org) T(String(t.org).toUpperCase(), 1225, 150, { font: "700 17px " + COND, ls: 5, fill: "#c9d6e8", align: "right", max: 220 }); }
+      if (win && A.winner) x.drawImage(A.winner, xx.win, 147, 122, 52);
 
       // rows
-      const top = PY + hdrH + 14, avail = PH - hdrH - 28, rh = Math.min(68, avail / n);
-      const fsN = Math.min(34, rh * 0.52);
       (t.rows || []).slice(0, n).forEach((r, i) => {
-        const y = top + i * rh, cy = y + rh / 2;
-        x.fillStyle = i % 2 ? "rgba(255,255,255,.025)" : "rgba(240,185,46,.06)";
-        x.fillRect(px + 14, y + 2, PW - 28, rh - 4);
-        // name
-        x.textAlign = "left"; x.letterSpacing = "1px"; x.font = "700 " + fsN + "px " + COND;
-        let nmP = (r.n || "Player " + (i + 1)).toUpperCase();
-        const nameW = 250; while (x.measureText(nmP).width > nameW && nmP.length > 3) nmP = nmP.slice(0, -2);
-        if (nmP !== (r.n || "Player " + (i + 1)).toUpperCase()) nmP = nmP.trimEnd() + "…";
-        x.fillStyle = r.n ? "#f4efe2" : "#6d655a"; x.fillText(nmP, px + 30, cy + 1);
-        // stars
-        const sr = Math.min(15, rh * 0.28), sx0 = px + 330;
-        for (let s = 1; s <= 3; s++) star(x, sx0 + (s - 1) * (sr * 2.5), cy, sr, s <= r.s ? GOLD : "#2e281d");
-        // percent
-        x.textAlign = "right"; x.font = Math.min(40, rh * 0.62) + "px Anton"; x.letterSpacing = "1px";
-        x.fillStyle = r.d >= 100 ? "#ffd23a" : "#ffffff"; x.fillText(f2(r.d) + "%", px + PW - 30, cy + 2);
+        const cy = rowY[i];
+        T((r.n || "").trim().toUpperCase() || "PLAYER " + (i + 1), xx.pl, cy, { font: "28px Anton", ls: .3, fill: "#172036", max: 105 });
+        for (let s = 0; s < 3; s++) { const im = s < r.s ? A.star_on : A.star_off; if (im) x.drawImage(im, xx.st + s * 39, cy - 19.5, 39, 39); }
+        if (A.clock) x.drawImage(A.clock, xx.ck, cy - 15, 30, 30);
+        T(r.t > 0 ? fmtMS(r.t) : "--:--", xx.tm, cy, { font: "800 38px " + COND, ls: .5, fill: "#141c30" });
+        T(f2(r.d) + "%", xx.dsR, cy, { font: "46px Anton", ls: .5, align: "right", fill: () => grad(cy - 23, cy + 23, [[0, "#ecd49a"], [0.5, "#c49f58"], [1, "#8e6a2c"]]), shadow: ["#3d2a0a", 0, 3, 0] });
       });
-    }
 
-    // ---- centre VS
-    const cx = W / 2, cy = PY + PH / 2;
-    g = x.createRadialGradient(cx, cy, 6, cx, cy, 56); g.addColorStop(0, "#1c1408"); g.addColorStop(1, "#0b0805");
-    x.beginPath(); x.arc(cx, cy, 52, 0, 7); x.fillStyle = g; x.fill();
-    x.lineWidth = 4; x.strokeStyle = GOLD; x.stroke();
-    x.textAlign = "center"; x.font = "52px Anton"; x.letterSpacing = "2px"; x.fillStyle = goldGrad(x, cy - 26, cy + 26); x.fillText("VS", cx, cy + 3);
-
-    // ---- bottom score bar
-    const BY = 730, BH = 92;
-    for (const [k, px, t] of sides) {
-      const win = winner === k;
-      slab(x, px, BY, PW, BH, 22, win ? "rgba(240,185,46,.22)" : "rgba(255,255,255,.05)");
-      x.strokeStyle = win ? GOLD : "rgba(240,185,46,.3)"; x.lineWidth = win ? 3 : 1.5;
-      x.beginPath(); x.moveTo(px + 22, BY); x.lineTo(px + PW, BY); x.lineTo(px + PW - 22, BY + BH); x.lineTo(px, BY + BH); x.closePath(); x.stroke();
-      const midX = px + PW / 2;
-      star(x, midX - 150, BY + BH / 2, 28, GOLD);
-      x.textAlign = "left"; x.font = "76px Anton"; x.letterSpacing = "1px"; x.fillStyle = win ? "#ffd23a" : "#ffffff";
-      x.fillText(String(+Number(t.stars).toFixed(2)), midX - 105, BY + BH / 2 + 4);
-      const starsW = x.measureText(String(+Number(t.stars).toFixed(2))).width;
-      x.font = "58px Anton"; x.fillStyle = win ? "#ffd23a" : "#e9dfc6"; x.textAlign = "right";
-      x.fillText(pct2(t.avg), px + PW - 40, BY + BH / 2 + 3);
-      x.font = "700 20px " + COND; x.letterSpacing = "4px"; x.fillStyle = "#b8ad92"; x.textAlign = "left";
-      x.fillText("STARS", midX - 105 + starsW + 12, BY + BH / 2 + 22);
+      // footer
+      const fy = FY + 61;
+      T(String(+Number(t.stars).toFixed(2)), xx.fs, fy, { font: "92px Anton", fill: () => grad(fy - 46, fy + 46, [[0, "#f0cf85"], [0.5, "#d5a343"], [1, "#9b6e1c"]]), max: xx.fsM, shadow: ["#3a2605", 0, 3, 0] });
+      T("AVG", xx.ftm, FY + 32, { font: "700 17px " + COND, ls: 3.2, fill: "#cfc6bb", shadow: ["rgba(0,0,0,.7)", 0, 1, 1] });
+      T("TIME", xx.ftm, FY + 50, { font: "700 17px " + COND, ls: 3.2, fill: "#cfc6bb", shadow: ["rgba(0,0,0,.7)", 0, 1, 1] });
+      const ty = FY + 85;
+      T(t.time > 0 ? fmtMS(Math.round(t.time)) : "--:--", xx.ftm, ty, { font: "800 40px " + COND, ls: 1, fill: () => grad(ty - 20, ty + 20, [[0, "#e9e4ee"], [1, "#aaa3b6"]]), max: xx.ftM, shadow: ["rgba(0,0,0,.6)", 0, 2, 0] });
+      const dy = FY + 61;
+      T(pct2(t.avg), xx.fdR, dy, win
+        ? { font: "82px Anton", ls: 1, align: "right", max: xx.fdM, fill: () => grad(dy - 41, dy + 41, [[0, "#fffbd0"], [0.4, "#ffe66a"], [1, "#ffbf24"]]), shadow: ["rgba(255,214,70,.8)", 0, 3, 14] }
+        : { font: "82px Anton", ls: 1, align: "right", max: xx.fdM, fill: () => grad(dy - 41, dy + 41, [[0, "#ecd5a0"], [0.55, "#c5a15d"], [1, "#8f6a2c"]]), shadow: ["#3a2605", 0, 3, 0] });
       if (t.pen) {
-        x.font = "800 17px " + COND; x.fillStyle = "#ff5468"; x.textAlign = "left"; x.letterSpacing = "2px";
+        x.fillStyle = "rgba(150,20,40,.78)"; x.fillRect(xx.pen, FY + 117, 490, 26); x.strokeStyle = "#ff6b7d"; x.lineWidth = 1; x.strokeRect(xx.pen + .5, FY + 117.5, 489, 25);
         const bits = [t.pen.s ? "\u2212" + f2(t.pen.s) + "\u2605" : "", t.pen.d ? "\u2212" + f2(t.pen.d) + "%" : ""].filter(Boolean).join(" ");
-        x.fillText("PENALTY", px + 36, BY + BH / 2 - 11); x.fillText(bits, px + 36, BY + BH / 2 + 11);
+        T(("PENALTY " + bits + (t.pen.r ? " \u2022 " + t.pen.r : "")).toUpperCase(), xx.pen + 245, FY + 130, { font: "700 17px " + COND, ls: 3, fill: "#ffd5da", align: "center", max: 470 });
       }
     }
-    // round badge in centre
+    // round + presented by
     const rl = (p.round || "").toString().trim();
-    const badge = /^\d+$/.test(rl) ? "ROUND " + rl : rl.toUpperCase() || "FINAL";
-    x.font = "700 28px " + COND; x.letterSpacing = "4px";
-    const bw = Math.min(210, Math.max(150, x.measureText(badge).width + 40));
-    slab(x, cx - bw / 2, BY + (BH - 52) / 2, bw, 52, 14, GOLD);
-    x.fillStyle = "#1a1206"; x.textAlign = "center";
-    const bf = fitFont(x, badge, bw - 40, 28, 16, COND, 3, "700");
-    x.font = "700 " + bf + "px " + COND; x.letterSpacing = "3px"; x.fillText(badge, cx, BY + BH / 2 + 1);
-
-    // ---- footer
-    if (p.organizer) {
-      x.textAlign = "center"; x.font = "700 22px " + COND; x.letterSpacing = "6px"; x.fillStyle = "#b8ad92";
-      x.fillText(("PRESENTED BY " + p.organizer).toUpperCase(), W / 2, 846);
-    }
+    T((rl || "MATCH").toUpperCase(), 687, FY + 72, { font: "34px Anton", ls: 2, align: "center", max: 150, fill: () => grad(FY + 55, FY + 90, [[0, "#e2cc9b"], [1, "#a98b54"]]), shadow: ["#1d1305", 0, 2, 0] });
+    if (p.organizer) T(("PRESENTED BY " + p.organizer).toUpperCase(), 686, FY + 138, { font: "700 20px " + COND, ls: 6, fill: "#d4e0ee", align: "center", max: 420, shadow: ["rgba(0,0,0,.85)", 0, 2, 3] });
     return c;
   }
 
