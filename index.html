@@ -185,7 +185,7 @@ input[type=number]::-webkit-inner-spin-button{display:none}input[type=number]{-m
 .ws .a{position:absolute;white-space:nowrap}
 .ws .c{transform:translateY(-50%)}
 .ws .gold{background:linear-gradient(180deg,#f3dda2 0%,#d3ae66 48%,#9a7030 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.ws .nm{font:400 66px/1 'Anton',Impact,sans-serif;letter-spacing:2px;text-transform:uppercase;filter:drop-shadow(0 3px 0 #2d1d06) drop-shadow(0 0 2px rgba(0,0,0,.6))}
+.ws .nm{font:400 60px/1 'Anton',Impact,sans-serif;letter-spacing:2px;text-transform:uppercase;filter:drop-shadow(0 3px 0 #2d1d06) drop-shadow(0 0 2px rgba(0,0,0,.6))}
 .ws .og{font:700 17px/1 'Barlow Condensed';letter-spacing:5px;color:#c9d6e8;text-transform:uppercase}
 .ws .shield{width:82px;height:100px;background:linear-gradient(180deg,#f4e6b0,#a98235);clip-path:polygon(50% 0,100% 11%,100% 60%,50% 100%,0 60%,0 11%)}
 .ws .shield i{position:absolute;inset:4px;display:grid;place-items:center;overflow:hidden;font:400 46px/1 'Anton',Impact,sans-serif;font-style:normal;color:#fff;
@@ -202,10 +202,10 @@ input[type=number]::-webkit-inner-spin-button{display:none}input[type=number]{-m
 .ws .ds{font:400 46px/1 'Anton',Impact,sans-serif;letter-spacing:.5px;filter:drop-shadow(0 3px 0 #3d2a0a) drop-shadow(0 0 1px #2a1b05)}
 .ws .gold.ds{background:linear-gradient(180deg,#ecd49a 0%,#c49f58 50%,#8e6a2c 100%);-webkit-background-clip:text;background-clip:text}
 .ws .dim{opacity:.5}
-.ws .fs{font:400 92px/1 'Anton',Impact,sans-serif;background:linear-gradient(180deg,#f0cf85 0%,#d5a343 50%,#9b6e1c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3a2605);transform-origin:0 50%;transform:translateY(-50%)}
+.ws .fs{font:400 80px/1 'Anton',Impact,sans-serif;background:linear-gradient(180deg,#f0cf85 0%,#d5a343 50%,#9b6e1c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3a2605);transform-origin:0 50%;transform:translateY(-50%)}
 .ws .fl{font:700 17px/18px 'Barlow Condensed';letter-spacing:3.2px;color:#cfc6bb;text-shadow:0 1px 1px rgba(0,0,0,.7)}
 .ws .ft{font:800 40px/1 'Barlow Condensed';letter-spacing:1px;background:linear-gradient(180deg,#e9e4ee,#aaa3b6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6));transform-origin:0 50%;transform:translateY(-50%)}
-.ws .fd{font:400 82px/1 'Anton',Impact,sans-serif;letter-spacing:1px;transform-origin:100% 50%;transform:translateY(-50%);background:linear-gradient(180deg,#ecd5a0,#c5a15d 55%,#8f6a2c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3a2605) drop-shadow(0 0 8px rgba(255,200,90,.28))}
+.ws .fd{font:400 72px/1 'Anton',Impact,sans-serif;letter-spacing:1px;transform-origin:100% 50%;transform:translateY(-50%);background:linear-gradient(180deg,#ecd5a0,#c5a15d 55%,#8f6a2c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3a2605) drop-shadow(0 0 8px rgba(255,200,90,.28))}
 .ws .wt.win-on .fd{background:linear-gradient(180deg,#fffbd0 0%,#ffe66a 40%,#ffbf24 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 3px 0 #6b4308) drop-shadow(0 0 14px rgba(255,214,70,.75))}
 .ws .rd{font:400 34px/1 'Anton',Impact,sans-serif;letter-spacing:2px;text-transform:uppercase;background:linear-gradient(180deg,#e2cc9b,#a98b54);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #1d1305);transform:translate(-50%,-50%)}
 .ws .pr{font:700 20px/1 'Barlow Condensed';letter-spacing:6px;color:#d4e0ee;text-transform:uppercase;text-shadow:0 2px 3px rgba(0,0,0,.85);transform:translate(-50%,-50%)}
@@ -559,8 +559,13 @@ function updateBoard(st,res){
     const t=S[k],s=st[k],x=WSX[k],win=res.complete&&res.winner===k;
     document.querySelectorAll(`#ws .wt[data-k="${k}"]`).forEach(el=>{el.classList.toggle("win-on",win);el.classList.toggle("hp",s.hasPen);el.style.setProperty("--tc",t.color)});
     const hd=q(top,`.wt[data-k="${k}"]`);
-    const nmEl=q(hd,".nm"),tn=t.name||"Team "+k,max=k==="A"?285:225;
-    nmEl.textContent=tn;const nw=nmEl.scrollWidth;nmEl.style.transform="translateY(-50%)"+(nw>max?` scaleX(${(max/nw).toFixed(3)})`:"");
+    const nmEl=q(hd,".nm"),tn=t.name||"Team "+k,full=k==="A"?410:420;
+    nmEl.textContent=tn;
+    const fitNm=max=>{nmEl.style.fontSize="60px";let w=nmEl.scrollWidth;if(w>max){const f=Math.max(38,Math.floor(60*max/w));nmEl.style.fontSize=f+"px";w=nmEl.scrollWidth}return w};
+    let max=win?(k==="A"?288:292):full,nw=fitNm(max),raise=false;
+    if(win&&parseInt(nmEl.style.fontSize)<50){raise=true;max=full;nw=fitNm(max)}
+    q(hd,".win").style.top=raise?"124px":"147px";
+    nmEl.style.transform="translateY(-50%)"+(nw>max?` scaleX(${(max/nw).toFixed(3)})`:"");
     q(hd,".og").textContent=t.org||"";
     q(hd,".og").style.display=t.org?"block":"none";
     const sh=q(hd,".shield i");sh.style.setProperty("--tc",t.color);setMark(sh,t.logo,(t.name||t.org||k).trim().charAt(0).toUpperCase()||k);

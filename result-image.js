@@ -128,9 +128,14 @@
       // name / org
       const nm = (t.name || "Team " + k).toUpperCase();
       const nfill = () => grad(165, 230, GOLD);
-      if (k === "A") { T(nm, 165, 197, { font: "66px Anton", ls: 2, fill: nfill, max: 285, shadow: ["#2d1d06", 0, 3, 0] }); if (t.org) T(String(t.org).toUpperCase(), 168, 150, { font: "700 17px " + COND, ls: 5, fill: "#c9d6e8", max: 280 }); }
-      else { T(nm, 1225, 197, { font: "66px Anton", ls: 2, fill: nfill, max: 225, align: "right", shadow: ["#2d1d06", 0, 3, 0] }); if (t.org) T(String(t.org).toUpperCase(), 1225, 150, { font: "700 17px " + COND, ls: 5, fill: "#c9d6e8", align: "right", max: 220 }); }
-      if (win && A.winner) x.drawImage(A.winner, xx.win, 147, 122, 52);
+      const full = k === "A" ? 410 : 420;
+      const fitF = (mx) => { x.save(); x.letterSpacing = "2px"; let f = 60; for (; f > 38; f--) { x.font = f + "px Anton"; if (x.measureText(nm).width <= mx) break; } x.restore(); return f; };
+      let nmax = win ? (k === "A" ? 288 : 292) : full, nfs = fitF(nmax), raise = false;
+      if (win && nfs < 50) { raise = true; nmax = full; nfs = fitF(nmax); }
+      const NF = nfs + "px Anton";
+      if (k === "A") { T(nm, 165, 197, { font: NF, ls: 2, fill: nfill, max: nmax, shadow: ["#2d1d06", 0, 3, 0] }); if (t.org) T(String(t.org).toUpperCase(), 168, 150, { font: "700 17px " + COND, ls: 5, fill: "#c9d6e8", max: 280 }); }
+      else { T(nm, 1225, 197, { font: NF, ls: 2, fill: nfill, max: nmax, align: "right", shadow: ["#2d1d06", 0, 3, 0] }); if (t.org) T(String(t.org).toUpperCase(), 1225, 150, { font: "700 17px " + COND, ls: 5, fill: "#c9d6e8", align: "right", max: 220 }); }
+      if (win && A.winner) x.drawImage(A.winner, xx.win, raise ? 124 : 147, 122, 52);
 
       // rows
       (t.rows || []).slice(0, n).forEach((r, i) => {
@@ -144,15 +149,15 @@
 
       // footer
       const fy = FY + 61;
-      T(String(+Number(t.stars).toFixed(2)), xx.fs, fy, { font: "92px Anton", fill: () => grad(fy - 46, fy + 46, [[0, "#f0cf85"], [0.5, "#d5a343"], [1, "#9b6e1c"]]), max: xx.fsM, shadow: ["#3a2605", 0, 3, 0] });
+      T(String(+Number(t.stars).toFixed(2)), xx.fs, fy, { font: "80px Anton", fill: () => grad(fy - 40, fy + 40, [[0, "#f0cf85"], [0.5, "#d5a343"], [1, "#9b6e1c"]]), max: xx.fsM, shadow: ["#3a2605", 0, 3, 0] });
       T("AVG", xx.ftm, FY + 32, { font: "700 17px " + COND, ls: 3.2, fill: "#cfc6bb", shadow: ["rgba(0,0,0,.7)", 0, 1, 1] });
       T("TIME", xx.ftm, FY + 50, { font: "700 17px " + COND, ls: 3.2, fill: "#cfc6bb", shadow: ["rgba(0,0,0,.7)", 0, 1, 1] });
       const ty = FY + 85;
       T(t.time > 0 ? fmtMS(Math.round(t.time)) : "--:--", xx.ftm, ty, { font: "800 40px " + COND, ls: 1, fill: () => grad(ty - 20, ty + 20, [[0, "#e9e4ee"], [1, "#aaa3b6"]]), max: xx.ftM, shadow: ["rgba(0,0,0,.6)", 0, 2, 0] });
       const dy = FY + 61;
       T(pct2(t.avg), xx.fdR, dy, win
-        ? { font: "82px Anton", ls: 1, align: "right", max: xx.fdM, fill: () => grad(dy - 41, dy + 41, [[0, "#fffbd0"], [0.4, "#ffe66a"], [1, "#ffbf24"]]), shadow: ["rgba(255,214,70,.8)", 0, 3, 14] }
-        : { font: "82px Anton", ls: 1, align: "right", max: xx.fdM, fill: () => grad(dy - 41, dy + 41, [[0, "#ecd5a0"], [0.55, "#c5a15d"], [1, "#8f6a2c"]]), shadow: ["#3a2605", 0, 3, 0] });
+        ? { font: "72px Anton", ls: 1, align: "right", max: xx.fdM, fill: () => grad(dy - 36, dy + 36, [[0, "#fffbd0"], [0.4, "#ffe66a"], [1, "#ffbf24"]]), shadow: ["rgba(255,214,70,.8)", 0, 3, 14] }
+        : { font: "72px Anton", ls: 1, align: "right", max: xx.fdM, fill: () => grad(dy - 36, dy + 36, [[0, "#ecd5a0"], [0.55, "#c5a15d"], [1, "#8f6a2c"]]), shadow: ["#3a2605", 0, 3, 0] });
       if (t.pen) {
         x.fillStyle = "rgba(150,20,40,.78)"; x.fillRect(xx.pen, FY + 117, 490, 26); x.strokeStyle = "#ff6b7d"; x.lineWidth = 1; x.strokeRect(xx.pen + .5, FY + 117.5, 489, 25);
         const bits = [t.pen.s ? "\u2212" + f2(t.pen.s) + "\u2605" : "", t.pen.d ? "\u2212" + f2(t.pen.d) + "%" : ""].filter(Boolean).join(" ");
