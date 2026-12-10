@@ -174,11 +174,27 @@
 
   /* War Stats graphic (same layout as war-stats.html "Download PNG", 1920x1080) */
   const fmtT = (x) => Math.floor(x / 60) + ":" + String(Math.round(x % 60)).padStart(2, "0");
+  function layoutName(nm,mw,x){x.letterSpacing="2px";const w=(t,f)=>{x.font=f+"px Anton";return x.measureText(t).width};
+    const wd=nm.split(/\s+/).filter(Boolean);let f=56;const lo=wd.length>1?40:18;while(f>lo&&w(nm,f)>mw)f--;
+    if(w(nm,f)<=mw||wd.length<2)return{lines:[nm],fs:f};
+    let best=null,bc=1e9;for(let i=1;i<wd.length;i++){const a=wd.slice(0,i).join(" "),b=wd.slice(i).join(" "),c=Math.max(w(a,42),w(b,42));if(c<bc){bc=c;best=[a,b]}}
+    f=42;while(f>18&&Math.max(w(best[0],f),w(best[1],f))>mw)f--;return{lines:best,fs:f}}
+  function drawHead(x,p){
+    const n=+p.format||0,r=String(p.round||"").trim(),org=p.organizer?String(p.organizer).trim().toUpperCase()+" PRESENTS":"",ttl=String(p.tournament||"").toUpperCase(),
+      sub=((n?n+"V"+n:"")+(n&&r?"  /  ":"")+r).toUpperCase();
+    const fit=(t,font,ls,mw,f0,mn)=>{let f=f0;x.letterSpacing=ls+"px";do{x.font=font.replace("#",f);f--}while(x.measureText(t).width>mw&&f>=mn)};
+    x.textAlign="center";x.textBaseline="middle";
+    if(org){fit(org,"700 #px Barlow",7,660,30,16);x.fillStyle="#eef2f7";x.shadowColor="rgba(0,0,0,.7)";x.shadowOffsetY=2;x.shadowBlur=3;x.fillText(org,963,64)}
+    if(ttl){fit(ttl,"#px Anton",2,800,100,40);const g=x.createLinearGradient(0,78,0,190);g.addColorStop(0,"#ffe9a3");g.addColorStop(.5,"#f3c24a");g.addColorStop(1,"#b07a1b");
+      x.shadowColor="rgba(40,20,0,.7)";x.shadowOffsetY=4;x.shadowBlur=0;x.fillStyle=g;x.fillText(ttl,961,148)}
+    if(sub){fit(sub,"600 #px Barlow",5,560,27,14);x.fillStyle="#e4e9ef";x.shadowColor="rgba(0,0,0,.6)";x.shadowOffsetY=2;x.shadowBlur=2;x.fillText(sub,962,229)}
+    x.shadowColor="transparent";x.shadowOffsetY=0;x.shadowBlur=0;
+  }
   async function renderWarStats(p, opts) {
     opts = opts || {};
     const WW = 1920, HH = 1080, c = document.createElement("canvas"); c.width = WW; c.height = HH;
     const x = c.getContext("2d");
-    await Promise.all([document.fonts.load("78px Anton"), document.fonts.load("60px Anton")]).catch(() => {});
+    await Promise.all([document.fonts.load("78px Anton"), document.fonts.load("60px Anton"), document.fonts.load("100px Anton"), document.fonts.load("700 30px Barlow"), document.fonts.load("600 27px Barlow")]).catch(() => {});
     const bg = await loadImg(opts.bg || "assets/war_stats_bg.jpg"); if (bg) x.drawImage(bg, 0, 0, WW, HH);
     const w = opts.showWinner ? p.winner : null, pc = (v) => (+Number(v).toFixed(2)) + "%";
     x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.textBaseline = "middle"; x.letterSpacing = "1px"; x.font = "78px Anton";
@@ -197,12 +213,13 @@
       if (img) { const r = Math.min(300 / img.width, 195 / img.height), dw = img.width * r, dh = img.height * r; x.drawImage(img, cx - dw / 2, by + (195 - dh) / 2, dw, dh); }
       else { x.font = "120px Anton"; x.textAlign = "center"; x.letterSpacing = "0px"; x.fillStyle = okHex(t.color) ? t.color : "#ffd23a";
         x.fillText((t.name || t.org || k).trim().charAt(0).toUpperCase() || k, cx, by + 97); }
-      const nm = (t.name || "Team " + k).toUpperCase(); let fs = 56; x.letterSpacing = "2px";
-      do { x.font = fs + "px Anton"; fs--; } while (x.measureText(nm).width > 310 && fs > 18);
-      const g = x.createLinearGradient(0, 706, 0, 780); g.addColorStop(0, "#ffe58a"); g.addColorStop(0.55, "#f0b92e"); g.addColorStop(1, "#b9801a");
-      x.textAlign = "center"; x.shadowColor = "rgba(0,0,0,.55)"; x.shadowOffsetY = 3; x.fillStyle = g; x.fillText(nm, cx, 745);
+      const L = layoutName((t.name || "Team " + k).toUpperCase(), 300, x), lh = L.fs * 1.08; x.font = L.fs + "px Anton"; x.letterSpacing = "2px";
+      const g = x.createLinearGradient(0, 703, 0, 783); g.addColorStop(0, "#ffe58a"); g.addColorStop(0.55, "#f0b92e"); g.addColorStop(1, "#b9801a");
+      x.textAlign = "center"; x.shadowColor = "rgba(0,0,0,.55)"; x.shadowOffsetY = 3; x.fillStyle = g;
+      L.lines.forEach((ln, i) => x.fillText(ln, cx, 745 + (i - (L.lines.length - 1) / 2) * lh));
       x.shadowColor = "transparent"; x.shadowOffsetY = 0;
     }
+    drawHead(x, p); x.textBaseline = "middle";
     return c;
   }
 
