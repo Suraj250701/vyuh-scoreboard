@@ -192,13 +192,13 @@
     }
     x.shadowColor = "transparent"; x.shadowOffsetY = 0;
     for (const k of ["A", "B"]) {
-      const t = p[k], cx = k === "A" ? 418 : 1500, by = 505;
+      const t = p[k], cx = k === "A" ? 418 : 1503, by = 495;
       let img = okUrl(t.logo) ? await loadImg(t.logo) : null; if (img) img = trim(img);
-      if (img) { const r = Math.min(370 / img.width, 180 / img.height), dw = img.width * r, dh = img.height * r; x.drawImage(img, cx - dw / 2, by + (180 - dh) / 2, dw, dh); }
+      if (img) { const r = Math.min(300 / img.width, 195 / img.height), dw = img.width * r, dh = img.height * r; x.drawImage(img, cx - dw / 2, by + (195 - dh) / 2, dw, dh); }
       else { x.font = "120px Anton"; x.textAlign = "center"; x.letterSpacing = "0px"; x.fillStyle = okHex(t.color) ? t.color : "#ffd23a";
-        x.fillText((t.name || t.org || k).trim().charAt(0).toUpperCase() || k, cx, by + 90); }
-      const nm = (t.name || "Team " + k).toUpperCase(); let fs = 60; x.letterSpacing = "3px";
-      do { x.font = fs + "px Anton"; fs--; } while (x.measureText(nm).width > 560 && fs > 24);
+        x.fillText((t.name || t.org || k).trim().charAt(0).toUpperCase() || k, cx, by + 97); }
+      const nm = (t.name || "Team " + k).toUpperCase(); let fs = 56; x.letterSpacing = "2px";
+      do { x.font = fs + "px Anton"; fs--; } while (x.measureText(nm).width > 310 && fs > 18);
       const g = x.createLinearGradient(0, 706, 0, 780); g.addColorStop(0, "#ffe58a"); g.addColorStop(0.55, "#f0b92e"); g.addColorStop(1, "#b9801a");
       x.textAlign = "center"; x.shadowColor = "rgba(0,0,0,.55)"; x.shadowOffsetY = 3; x.fillStyle = g; x.fillText(nm, cx, 745);
       x.shadowColor = "transparent"; x.shadowOffsetY = 0;

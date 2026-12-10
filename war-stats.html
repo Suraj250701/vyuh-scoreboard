@@ -8,14 +8,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent}
 @keyframes in{from{opacity:0;transform:var(--s) scale(1.03)}to{opacity:1;transform:var(--s)}}
 @keyframes out{from{opacity:1}to{opacity:0}}
 /* logos: centred in the empty slots either side of the stat column */
-.logo{position:absolute;top:505px;width:370px;height:180px;overflow:hidden;display:flex;align-items:center;justify-content:center;font:400 120px 'Anton';color:var(--c)}
+.logo{position:absolute;top:495px;width:300px;height:195px;overflow:hidden;display:flex;align-items:center;justify-content:center;font:400 120px 'Anton';color:var(--c)}
 .logo img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}
-#lA{left:233px}#lB{left:1315px}
-.name{position:absolute;top:706px;width:560px;height:74px;display:flex;align-items:center;justify-content:center;white-space:nowrap;
-  font:400 60px 'Anton';letter-spacing:3px;text-transform:uppercase;
+#lA{left:268px}#lB{left:1353px}
+.name{position:absolute;top:706px;width:310px;height:74px;display:flex;align-items:center;justify-content:center;white-space:nowrap;
+  font:400 56px 'Anton';letter-spacing:2px;text-transform:uppercase;
   background:linear-gradient(180deg,#ffe58a 0%,#f0b92e 55%,#b9801a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 3px 0 rgba(0,0,0,.55))}
-#nA{left:138px}#nB{left:1220px}
+#nA{left:263px}#nB{left:1348px}
 /* values: left team right-aligned to the icon column, right team left-aligned */
 .v{position:absolute;width:420px;font:400 78px/1 'Anton';color:#fff;letter-spacing:1px;font-variant-numeric:tabular-nums;
   transform:translateY(-50%);text-shadow:0 4px 0 rgba(0,0,0,.45)}
@@ -68,7 +68,7 @@ const loadImg=u=>new Promise(res=>{const i=new Image();i.crossOrigin="anonymous"
 function mark(el,t,k){const c=okHex(t.color)?t.color:"#ffd23a",i=(t.name||t.org||k).trim().charAt(0).toUpperCase()||k;
   el.style.setProperty("--c",c);el.innerHTML=okUrl(t.logo)?`<img src="${esc(t.logo)}" alt="${esc(i)}" onerror="this.replaceWith(document.createTextNode(this.alt))">`:esc(i);
   const im=el.querySelector("img");if(im)loadImg(t.logo).then(o=>{if(!o)return;const c=trim(o);if(c!==o&&el.querySelector("img")===im)im.src=c.toDataURL()})}
-function fitName(el){el.style.fontSize="";let f=60;while(el.scrollWidth>el.clientWidth&&f>24){f--;el.style.fontSize=f+"px"}}
+function fitName(el){el.style.fontSize="";let f=56;while(el.scrollWidth>el.clientWidth&&f>18){f--;el.style.fontSize=f+"px"}}
 let shown=null,ht=null;
 function show(p){
   clearTimeout(ht);
@@ -92,7 +92,7 @@ if(q.get("tools")==="1")document.body.classList.add("tools");
 const msg=t=>{$("#msg").textContent=t||""};
 async function render(p){
   const W=1920,H=1080,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
-  await Promise.all([document.fonts.load("78px Anton"),document.fonts.load("60px Anton")]);
+  await Promise.all([document.fonts.load("78px Anton"),document.fonts.load("56px Anton")]);
   let miss=0;
   if(q.get("bg")!=="0"){const bg=await loadImg(BG);if(bg)x.drawImage(bg,0,0,W,H)}
   const w=q.get("win")==="1"?p.winner:null,f2=v=>(+Number(v).toFixed(2))+"%";
@@ -107,15 +107,15 @@ async function render(p){
   }
   x.shadowColor="transparent";x.shadowOffsetY=0;
   for(const k of ["A","B"]){
-    const t=p[k],cx=k==="A"?418:1500;
+    const t=p[k],cx=k==="A"?418:1503;
     // logo, fitted inside 430x230
-    const by=505;let img=okUrl(t.logo)?await loadImg(t.logo):null;if(img)img=trim(img);
-    if(img){const r=Math.min(370/img.width,180/img.height),dw=img.width*r,dh=img.height*r;x.drawImage(img,cx-dw/2,by+(180-dh)/2,dw,dh)}
+    const by=495;let img=okUrl(t.logo)?await loadImg(t.logo):null;if(img)img=trim(img);
+    if(img){const r=Math.min(300/img.width,195/img.height),dw=img.width*r,dh=img.height*r;x.drawImage(img,cx-dw/2,by+(195-dh)/2,dw,dh)}
     else{if(okUrl(t.logo))miss++;x.font="120px Anton";x.textAlign="center";x.letterSpacing="0px";x.fillStyle=okHex(t.color)?t.color:"#ffd23a";
-      x.fillText((t.name||t.org||k).trim().charAt(0).toUpperCase()||k,cx,by+90)}
+      x.fillText((t.name||t.org||k).trim().charAt(0).toUpperCase()||k,cx,by+97)}
     // name, gold gradient, shrink to fit 560px
-    const nm=(t.name||"Team "+k).toUpperCase();let fs=60;x.letterSpacing="3px";
-    do{x.font=fs+"px Anton";fs--}while(x.measureText(nm).width>560&&fs>24);
+    const nm=(t.name||"Team "+k).toUpperCase();let fs=56;x.letterSpacing="2px";
+    do{x.font=fs+"px Anton";fs--}while(x.measureText(nm).width>310&&fs>18);
     const g=x.createLinearGradient(0,706,0,780);g.addColorStop(0,"#ffe58a");g.addColorStop(.55,"#f0b92e");g.addColorStop(1,"#b9801a");
     x.textAlign="center";x.shadowColor="rgba(0,0,0,.55)";x.shadowOffsetY=3;x.fillStyle=g;x.fillText(nm,cx,743+2);x.shadowColor="transparent";x.shadowOffsetY=0;
   }
