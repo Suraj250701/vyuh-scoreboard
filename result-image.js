@@ -195,7 +195,7 @@
     const WW = 1920, HH = 1080, c = document.createElement("canvas"); c.width = WW; c.height = HH;
     const x = c.getContext("2d");
     await Promise.all([document.fonts.load("78px Anton"), document.fonts.load("60px Anton"), document.fonts.load("100px Anton"), document.fonts.load("700 30px Barlow"), document.fonts.load("600 27px Barlow")]).catch(() => {});
-    const bg = await loadImg(opts.bg || "assets/war_stats_bg.jpg"); if (bg) x.drawImage(bg, 0, 0, WW, HH);
+    const bg = await loadImg(opts.bg || "assets/war_stats_bg.jpg?v=10"); if (bg) x.drawImage(bg, 0, 0, WW, HH);
     const w = opts.showWinner ? p.winner : null, pc = (v) => (+Number(v).toFixed(2)) + "%";
     x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.textBaseline = "middle"; x.letterSpacing = "1px"; x.font = "78px Anton";
     const rows = [[547, "stars", (v) => v], [658, "avg", pc], [771, "time", (v) => fmtT(v || 0)]];

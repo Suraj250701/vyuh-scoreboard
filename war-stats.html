@@ -59,7 +59,7 @@ const API="/.netlify/functions/state?room="+encodeURIComponent(room);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const okUrl=u=>typeof u==="string"&&/^https?:\/\/\S+$/i.test(u),okHex=h=>/^#[0-9a-f]{6}$/i.test(h||"");
 const fmtT=x=>Math.floor(x/60)+":"+String(Math.round(x%60)).padStart(2,"0");
-const BG=q.get("glow")==="1"?"assets/war_stats_bg_glow.jpg":"assets/war_stats_bg.jpg";const st=$("#stage");if(q.get("glow")==="1")st.style.backgroundImage="url("+BG+")";if(q.get("bg")==="0")st.style.backgroundImage="none";   // ?bg=0 -> text and logos only
+const BG=q.get("glow")==="1"?"assets/war_stats_bg_glow.jpg?v=10":"assets/war_stats_bg.jpg?v=10";const st=$("#stage");if(q.get("glow")==="1")st.style.backgroundImage="url("+BG+")";if(q.get("bg")==="0")st.style.backgroundImage="none";   // ?bg=0 -> text and logos only
 function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);st.style.left=(innerWidth-1920*s)/2+"px";st.style.top=(innerHeight-1080*s)/2+"px";st.style.setProperty("--s","scale("+s+")");st.style.transform="scale("+s+")"}
 addEventListener("resize",fit);fit();
 
