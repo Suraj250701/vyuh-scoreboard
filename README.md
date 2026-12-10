@@ -17,6 +17,9 @@ Per-attack **time** is optional (`m:ss`, or plain seconds); the overlays show th
 
 Use a different `?room=` per tournament or per stage — each room keeps its own branding and match data.
 
+## Winter match-result scoreboard (Match Control page)
+`/` shows a **Match Result scoreboard** built from the supplied winter artwork (`assets/ws/`): the frame, snow, lanterns, VS medal and gold/stone styling are the artwork itself, with all changing text removed and replaced by live data (tournament/round, organiser, team names/orgs/logos/colours, per-player stars, attack time and destruction, total stars, average time, team destruction, WINNER plaque, penalties). 3v3 matches the artwork exactly; 5v5 and 10v10 repeat the artwork's player rows.
+
 ## Publishing
 Typing never touches the overlay. Fill every attack for both teams, press **PUBLISH RESULT**, and the whole scorecard goes live at once. Later corrections show as "UNPUBLISHED CHANGES" until you press **UPDATE OVERLAY**. **HIDE OVERLAY** removes it.
 Winner rule: Total Stars → Total Destruction → lower Average Attack Time → Draw. (Time only breaks a tie if both teams have times entered and they differ; otherwise it stays a draw.)

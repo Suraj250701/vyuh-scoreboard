@@ -175,6 +175,42 @@ input[type=number]::-webkit-inner-spin-button{display:none}input[type=number]{-m
   .tstats{grid-template-columns:1fr 1fr}.hinfo h2{font-size:26px}.hscore b{font-size:60px}
   .thead{grid-template-columns:1fr 1fr 44px;padding:10px}.btn.big{font-size:22px}
 }
+
+/* ===== winter match-result scoreboard (artwork template) ===== */
+.bd-sec{margin-top:22px}
+.ws-wrap{position:relative;width:100%;overflow:hidden;margin-top:6px;background:#050d1c;visibility:hidden}
+.ws-wrap.rdy{visibility:visible}
+.ws{position:absolute;left:0;top:0;width:1376px;transform-origin:0 0;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;user-select:none;color:#fff}
+.wb{position:relative;width:1376px;background-size:1376px 100%;background-repeat:no-repeat;overflow:hidden;margin-bottom:-1px}.wb:last-child{margin-bottom:0}
+.ws .a{position:absolute;white-space:nowrap}
+.ws .c{transform:translateY(-50%)}
+.ws .gold{background:linear-gradient(180deg,#f3dda2 0%,#d3ae66 48%,#9a7030 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ws .nm{font:400 66px/1 'Anton',Impact,sans-serif;letter-spacing:2px;text-transform:uppercase;filter:drop-shadow(0 3px 0 #2d1d06) drop-shadow(0 0 2px rgba(0,0,0,.6))}
+.ws .og{font:700 17px/1 'Barlow Condensed';letter-spacing:5px;color:#c9d6e8;text-transform:uppercase}
+.ws .shield{width:82px;height:100px;background:linear-gradient(180deg,#f4e6b0,#a98235);clip-path:polygon(50% 0,100% 11%,100% 60%,50% 100%,0 60%,0 11%)}
+.ws .shield i{position:absolute;inset:4px;display:grid;place-items:center;overflow:hidden;font:400 46px/1 'Anton',Impact,sans-serif;font-style:normal;color:#fff;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 80%,#fff),color-mix(in srgb,var(--tc) 70%,#000));clip-path:polygon(50% 0,100% 11%,100% 60%,50% 100%,0 60%,0 11%)}
+.ws .shield img{width:76%;height:76%;object-fit:contain;margin-top:-8%}
+.ws .win{display:none;width:122px;height:52px}
+.ws .wt.win-on .win{display:block}
+.ws .sub{font:700 23px/1 'Barlow Condensed';letter-spacing:4px;color:#f2e2b6;text-transform:uppercase;text-shadow:0 2px 2px rgba(0,0,0,.65);transform:translate(-50%,-50%)}
+.ws .pl{font:400 28px/1 'Anton',Impact,sans-serif;letter-spacing:.3px;color:#172036;text-transform:uppercase;text-shadow:0 1px 0 rgba(255,255,255,.25)}
+.ws .stz{display:flex;gap:-1px}
+.ws .stz img{width:39px;height:39px;margin-right:0;filter:drop-shadow(0 2px 1px rgba(40,25,0,.45))}
+.ws .clk{width:30px;height:30px}
+.ws .tt{font:800 38px/1 'Barlow Condensed';letter-spacing:.5px;color:#141c30;text-shadow:0 1px 0 rgba(255,255,255,.22)}
+.ws .ds{font:400 46px/1 'Anton',Impact,sans-serif;letter-spacing:.5px;filter:drop-shadow(0 3px 0 #3d2a0a) drop-shadow(0 0 1px #2a1b05)}
+.ws .gold.ds{background:linear-gradient(180deg,#ecd49a 0%,#c49f58 50%,#8e6a2c 100%);-webkit-background-clip:text;background-clip:text}
+.ws .dim{opacity:.5}
+.ws .fs{font:400 92px/1 'Anton',Impact,sans-serif;background:linear-gradient(180deg,#f0cf85 0%,#d5a343 50%,#9b6e1c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3a2605);transform-origin:0 50%;transform:translateY(-50%)}
+.ws .fl{font:700 17px/18px 'Barlow Condensed';letter-spacing:3.2px;color:#cfc6bb;text-shadow:0 1px 1px rgba(0,0,0,.7)}
+.ws .ft{font:800 40px/1 'Barlow Condensed';letter-spacing:1px;background:linear-gradient(180deg,#e9e4ee,#aaa3b6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6));transform-origin:0 50%;transform:translateY(-50%)}
+.ws .fd{font:400 82px/1 'Anton',Impact,sans-serif;letter-spacing:1px;transform-origin:100% 50%;transform:translateY(-50%);background:linear-gradient(180deg,#ecd5a0,#c5a15d 55%,#8f6a2c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3a2605) drop-shadow(0 0 8px rgba(255,200,90,.28))}
+.ws .wt.win-on .fd{background:linear-gradient(180deg,#fffbd0 0%,#ffe66a 40%,#ffbf24 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 3px 0 #6b4308) drop-shadow(0 0 14px rgba(255,214,70,.75))}
+.ws .rd{font:400 34px/1 'Anton',Impact,sans-serif;letter-spacing:2px;text-transform:uppercase;background:linear-gradient(180deg,#e2cc9b,#a98b54);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #1d1305);transform:translate(-50%,-50%)}
+.ws .pr{font:700 20px/1 'Barlow Condensed';letter-spacing:6px;color:#d4e0ee;text-transform:uppercase;text-shadow:0 2px 3px rgba(0,0,0,.85);transform:translate(-50%,-50%)}
+.ws .wpen{display:none;height:26px;line-height:26px;padding:0 14px;background:rgba(150,20,40,.7);border:1px solid #ff6b7d;border-radius:4px;color:#ffd5da;font:700 17px/24px 'Barlow Condensed';letter-spacing:3px;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.ws .wt.hp .wpen{display:block}
 </style>
 </head>
 <body>
@@ -232,6 +268,12 @@ input[type=number]::-webkit-inner-spin-button{display:none}input[type=number]{-m
       <button class="btn danger" id="resetBtn">RESET</button>
     </div>
   </div>
+</div>
+
+
+<div class="bd-sec">
+  <span class="hero-tag">MATCH RESULT SCOREBOARD — LIVE PREVIEW</span>
+  <div class="ws-wrap" id="wsw"><div class="ws" id="ws" aria-label="Match result scoreboard"></div></div>
 </div>
 
 <div class="links">
@@ -389,6 +431,7 @@ function teamHTML(k){
 }
 function build(){
   $("#app").innerHTML=teamHTML("A")+teamHTML("B");
+  buildBoard();
   built=true;
 }
 function syncInputs(){
@@ -450,6 +493,96 @@ function updateAll(){
   ps.className="pubstate "+(!p?"none":synced?"sync":"stale");
   ps.textContent=!p?"NOT PUBLISHED — OVERLAY HIDDEN":synced?"PUBLISHED — OVERLAY SHOWS THIS RESULT":"UNPUBLISHED CHANGES — OVERLAY STILL SHOWS PREVIOUS RESULT";
   $("#hideBtn").disabled=!p;
+  updateBoard(st,res);
+}
+
+
+/* ---------- winter match-result scoreboard (built on the artwork template) ---------- */
+const WS="assets/ws/";
+const WSB={first:{h:113,c:56},mid:{h:108,c:53},last:{h:97,c:51}};
+const WSX={A:{pl:84,st:196,ck:322,tm:354,dsR:831,win:462,logo:66,nm:165,fs:132,ftm:272,fdR:814,fsM:52,ftM:78,fdM:205,pen:70,orgx:168},
+           B:{pl:830,st:942,ck:1068,tm:1100,dsR:85,win:802,logo:1236,nmR:151,fs:878,ftm:1018,fdR:68,fsM:50,ftM:62,fdM:188,pen:816,orgR:151}};
+function wsStars(){return[0,1,2].map(()=>`<img src="${WS}star_off.png" alt="">`).join("")}
+function wsRow(k,c){
+  const x=WSX[k],t=`top:${c}px`;
+  return`<div class="rw" data-k="${k}">
+    <span class="a c pl" style="left:${x.pl}px;${t}"></span>
+    <span class="a c stz" style="left:${x.st}px;${t}">${wsStars()}</span>
+    <img class="a c clk" src="${WS}clock.png" alt="" style="left:${x.ck}px;${t}">
+    <span class="a c tt" style="left:${x.tm}px;${t}"></span>
+    <span class="a c ds gold" style="right:${x.dsR}px;${t}"></span></div>`;
+}
+function buildBoard(){
+  const n=S.format,ws=$("#ws");
+  const hd=k=>{const x=WSX[k],isA=k==="A";return`<div class="wt" data-k="${k}">
+    <div class="a shield" style="left:${x.logo}px;top:150px"><i></i></div>
+    ${isA?`<span class="a c og" style="left:${x.orgx}px;top:150px"></span><span class="a c nm gold" style="left:${x.nm}px;top:197px"></span>`
+         :`<span class="a c og" style="right:${x.orgR}px;top:150px"></span><span class="a c nm gold" style="right:${x.nmR}px;top:197px;transform-origin:100% 50%"></span>`}
+    <img class="a win" src="${WS}winner.png" alt="" style="left:${x.win}px;top:147px"></div>`};
+  let h=`<div class="wb" style="height:276px;background-image:url(${WS}b_top.jpg)">${hd("A")}${hd("B")}
+      <span class="a sub" style="left:688px;top:110px"></span></div>`;
+  for(let i=0;i<n;i++){
+    const kind=i===0?"first":i===n-1?"last":"mid",b=WSB[kind];
+    const img=kind==="first"?"b_first.jpg":kind==="last"?"b_last.jpg":(i===1?"b_mid.jpg":"b_synth.jpg");
+    h+=`<div class="wb" id="wr${i}" style="height:${b.h}px;background-image:url(${WS}${img})">${wsRow("A",b.c)}${wsRow("B",b.c)}</div>`;
+  }
+  const ft=k=>{const x=WSX[k];return`<div class="wt" data-k="${k}">
+    <span class="a fs" style="left:${x.fs}px;top:61px"></span>
+    <span class="a fl" style="left:${x.ftm}px;top:23px">AVG<br>TIME</span>
+    <span class="a ft" style="left:${x.ftm}px;top:85px"></span>
+    <span class="a fd" style="right:${x.fdR}px;top:61px"></span>
+    <div class="a wpen" style="left:${x.pen}px;top:117px;width:490px"></div></div>`};
+  h+=`<div class="wb" style="height:174px;background-image:url(${WS}b_bot.jpg)">${ft("A")}${ft("B")}
+      <span class="a rd" style="left:687px;top:72px"></span><span class="a pr" style="left:686px;top:138px"></span></div>`;
+  ws.innerHTML=h;fitStage();
+}
+function fitStage(){
+  const w=$("#wsw"),ws=$("#ws");if(!w||!ws)return;
+  const k=w.clientWidth/1376;ws.style.transform=`scale(${k})`;w.style.height=(ws.offsetHeight*k)+"px";w.classList.add("rdy");
+}
+if(window.ResizeObserver)new ResizeObserver(()=>fitStage()).observe(document.querySelector("#wsw"));
+addEventListener("resize",()=>fitStage());
+function wsFit(el,max,txt,origin){
+  el.style.transform=el.classList.contains("c")||el.classList.contains("fs")||el.classList.contains("ft")||el.classList.contains("fd")?"translateY(-50%)":"";
+  el.textContent=txt;const w=el.scrollWidth||el.getBoundingClientRect().width;
+  if(w>max)el.style.transform=(el.style.transform||"")+` scaleX(${(max/w).toFixed(3)})`;
+}
+const bdPct=v=>v===""||v==null?"\u2014":(+Number(v).toFixed(2))+"%";
+function updateBoard(st,res){
+  const n=S.format,q=(el,s)=>el.querySelector(s);
+  const top=$("#ws .wb"),sub=[S.tournament,S.round].map(x=>(x||"").trim()).filter(Boolean).join("  \u2022  ");
+  wsFit(q(top,".sub"),400,sub||"\u00a0");q(top,".sub").style.transform="translate(-50%,-50%)"+(q(top,".sub").scrollWidth>400?` scaleX(${(400/q(top,".sub").scrollWidth).toFixed(3)})`:"");
+  const bot=$("#ws").lastElementChild;
+  const rd=q(bot,".rd");rd.textContent=(S.round||"").trim()||"MATCH";rd.style.transform="translate(-50%,-50%)"+(rd.scrollWidth>150?` scaleX(${(150/rd.scrollWidth).toFixed(3)})`:"");
+  const pr=q(bot,".pr");pr.textContent=(S.organizer||"").trim()?"PRESENTED BY "+S.organizer.trim():"";pr.style.transform="translate(-50%,-50%)"+(pr.scrollWidth>420?` scaleX(${(420/pr.scrollWidth).toFixed(3)})`:"");
+  ["A","B"].forEach(k=>{
+    const t=S[k],s=st[k],x=WSX[k],win=res.complete&&res.winner===k;
+    document.querySelectorAll(`#ws .wt[data-k="${k}"]`).forEach(el=>{el.classList.toggle("win-on",win);el.classList.toggle("hp",s.hasPen);el.style.setProperty("--tc",t.color)});
+    const hd=q(top,`.wt[data-k="${k}"]`);
+    const nmEl=q(hd,".nm"),tn=t.name||"Team "+k,max=k==="A"?285:225;
+    nmEl.textContent=tn;const nw=nmEl.scrollWidth;nmEl.style.transform="translateY(-50%)"+(nw>max?` scaleX(${(max/nw).toFixed(3)})`:"");
+    q(hd,".og").textContent=t.org||"";
+    q(hd,".og").style.display=t.org?"block":"none";
+    const sh=q(hd,".shield i");sh.style.setProperty("--tc",t.color);setMark(sh,t.logo,(t.name||t.org||k).trim().charAt(0).toUpperCase()||k);
+    hd.querySelector(".shield").style.setProperty("--tc",t.color);
+    let tt=0,any=false;
+    for(let i=0;i<n;i++){
+      const band=$("#wr"+i),row=q(band,`.rw[data-k="${k}"]`),[sv,dv,tm]=t.a[i],secs=tsec(tm);
+      if(secs>0){tt+=secs;any=true}
+      q(row,".pl").textContent=(t.p[i]||"").trim()||"Player "+(i+1);
+      row.querySelectorAll(".stz img").forEach((im,j)=>{const on=j<(Number(sv)||0),u=WS+(on?"star_on.png":"star_off.png");if(im.getAttribute("src")!==u)im.src=u});
+      q(row,".tt").textContent=secs>0?fmtT(secs):"--:--";
+      q(row,".ds").textContent=bdPct(dv);
+      row.classList.toggle("dim",!(sv!==""&&dv!==""));
+    }
+    const ft=q(bot,`.wt[data-k="${k}"]`);
+    const fs=q(ft,".fs");fs.textContent=s.stars;let w=fs.scrollWidth;fs.style.transform="translateY(-50%)"+(w>x.fsM?` scaleX(${(x.fsM/w).toFixed(3)})`:"");
+    const f2=q(ft,".ft");f2.textContent=s.time>0?fmtT(Math.round(s.time)):"--:--";w=f2.scrollWidth;f2.style.transform="translateY(-50%)"+(w>x.ftM?` scaleX(${(x.ftM/w).toFixed(3)})`:"");
+    const fd=q(ft,".fd");fd.textContent=s.avg.toFixed(2)+"%";w=fd.scrollWidth;fd.style.transform="translateY(-50%)"+(w>x.fdM?` scaleX(${(x.fdM/w).toFixed(3)})`:"");
+    const pe=q(ft,".wpen");
+    pe.textContent=s.hasPen?"PENALTY "+[s.penS?"\u2212"+(+s.penS.toFixed(2))+"\u2605":"",s.penD?"\u2212"+(+s.penD.toFixed(2))+"%":""].filter(Boolean).join(" ")+(t.pen.r?" \u2022 "+t.pen.r:""):"";
+  });
+  fitStage();
 }
 
 /* ---------- events ---------- */
