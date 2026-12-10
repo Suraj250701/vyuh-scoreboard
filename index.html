@@ -154,7 +154,7 @@ input[type=number]::-webkit-inner-spin-button{display:none}input[type=number]{-m
 .dc label.chk{display:flex;gap:8px;align-items:center;color:var(--t);font:700 15px var(--disp);letter-spacing:2px;text-transform:uppercase;cursor:pointer}
 .dc input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);padding:0}
 .dc select{background:#08090b;border:0;border-bottom:2px solid var(--line2);color:var(--t);padding:11px;width:100%;font:600 16px var(--body)}
-.dc .dcg{display:grid;grid-template-columns:1.4fr .9fr 1fr auto auto auto;gap:12px;align-items:end}
+.dc .dcg{display:grid;grid-template-columns:1.6fr 1.2fr auto auto;gap:12px;align-items:end}
 .dc .dcg .btn{padding:10px 18px;font-size:15px}
 .dc .hint{margin-top:10px;color:var(--m);font-size:13px;font-weight:500;line-height:1.4}
 @media(max-width:980px){.dc .dcg{grid-template-columns:1fr}}
@@ -289,13 +289,11 @@ input[type=number]::-webkit-inner-spin-button{display:none}input[type=number]{-m
     <span class="pubstate none" id="dcState">DISCORD: NOT POSTED</span></div>
   <div class="dcg">
     <div><span class="lbl">BOT URL</span><input id="dcUrl" placeholder="https://your-bot.up.railway.app" autocomplete="off"></div>
-    <div><span class="lbl">IMAGE</span><select id="dcImg"><option value="war">War Stats graphic</option><option value="result">Winter scoreboard (players)</option></select></div>
     <div><span class="lbl">PUBLISH KEY</span><input id="dcKey" type="password" placeholder="RESULT_API_KEY" autocomplete="off"></div>
     <button class="btn ghost" id="dcTest" type="button">TEST</button>
-    <button class="btn ghost" id="dcRepost" type="button">POST AGAIN</button>
-    <button class="btn" id="dcBoth" type="button">POST BOTH</button>
+    <button class="btn" id="dcBoth" type="button">POST TO DISCORD</button>
   </div>
-  <div class="hint">Saved in this browser only. Pressing PUBLISH RESULT posts the "New match result" embed with the round name and the image chosen above (default: your War Stats graphic); UPDATE OVERLAY after a correction edits that same Discord message. POST AGAIN sends a fresh message. <b>POST BOTH</b> sends the winter scoreboard and the War Stats graphic together as two messages (the War Stats one goes to the bot's WAR_STATS_CHANNEL_ID if set, otherwise the same channel); after that, UPDATE OVERLAY edits both.</div>
+  <div class="hint">Saved in this browser only. Pressing PUBLISH RESULT posts both the winter scoreboard ("New match result") and the War Stats graphic to Discord as two messages (the War Stats one goes to the bot's WAR_STATS_CHANNEL_ID if set, otherwise the same channel). UPDATE OVERLAY after a correction edits both messages. POST TO DISCORD sends a fresh pair of messages.</div>
 </div>
 
 <div class="note">Enter attacks freely — nothing goes to the overlay while you type. Once every attack of both teams is filled (and any optional penalties set), press <b>PUBLISH RESULT</b> and the whole scorecard updates on the overlay in one go. Edit later and press <b>UPDATE OVERLAY</b> to push the correction.</div>
@@ -691,19 +689,17 @@ async function dcFetch(path,opts={}){
   return j;
 }
 let dcBusy=false;
-async function postDiscord(pub,{forceNew=false,both}={}){
+async function postDiscord(pub,{forceNew=false}={}){
+  const both=true;   // scoreboard + War Stats are always sent together
   if(dcBusy)return;
   dcBusy=true;
   try{
     const mk=matchKey(pub),same=!!(S.discord&&S.discord.key===mk&&!forceNew);
-    if(both===undefined)both=!!(same&&S.discord.both);   // a correction keeps editing both messages
-    setDc(both?"DISCORD: POSTING SCOREBOARD + WAR STATS…":"DISCORD: POSTING…","stale");
+    setDc("DISCORD: POSTING SCOREBOARD + WAR STATS…","stale");
     let image=null,warImage=null;
     if(both){
       try{image=(await renderMatchResult(pub)).toDataURL("image/png")}catch(e){console.warn("scoreboard image failed",e)}
       try{warImage=(await renderWarStats(pub)).toDataURL("image/png")}catch(e){console.warn("war stats image failed",e)}
-    }else{
-      try{image=(await (LS("dc_img")==="result"?renderMatchResult(pub):renderWarStats(pub))).toDataURL("image/png")}catch(e){console.warn("result image failed, posting text only",e)}
     }
     const {sig,...result}=pub;
     const body={result,image,messageId:same?S.discord.messageId:null};
@@ -719,21 +715,14 @@ $("#dcUrl").value=LS("dc_url")||window.DISCORD_BOT_URL||"";$("#dcKey").value=LS(
 $("#dcOn").checked=LS("dc_on")===""?!!(dcBase()&&dcKey()):LS("dc_on")==="1";
 $("#dcUrl").addEventListener("input",e=>LS("dc_url",e.target.value.trim()));
 $("#dcKey").addEventListener("input",e=>LS("dc_key",e.target.value.trim()));
-$("#dcImg").value=LS("dc_img")==="result"?"result":"war";
-$("#dcImg").addEventListener("change",e=>LS("dc_img",e.target.value));
 $("#dcOn").addEventListener("change",e=>LS("dc_on",e.target.checked?"1":"0"));
 $("#dcTest").addEventListener("click",async()=>{
   setDc("DISCORD: TESTING…","stale");
   try{const j=await dcFetch("/api/ping");setDc(j.channel?"DISCORD: CONNECTED • #"+j.channel+(j.warChannel&&j.warChannel!==j.channel?" • WAR STATS #"+j.warChannel:""):"DISCORD: BOT OK BUT CHANNEL NOT FOUND",j.channel?"sync":"stale")}catch(e){dcFail(e)}
 });
-$("#dcRepost").addEventListener("click",()=>{
-  if(!S.published){setDc("DISCORD: PUBLISH A RESULT FIRST","stale");return}
-  postDiscord(S.published,{forceNew:true}).catch(dcFail);
-});
-
 $("#dcBoth").addEventListener("click",()=>{
   if(!S.published){setDc("DISCORD: PUBLISH A RESULT FIRST","stale");return}
-  postDiscord(S.published,{forceNew:true,both:true}).catch(dcFail);
+  postDiscord(S.published,{forceNew:true}).catch(dcFail);
 });
 
 /* ---------- init ---------- */
