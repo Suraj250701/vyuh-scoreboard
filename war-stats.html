@@ -43,7 +43,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent}
   #stage{left:0!important;top:0!important;transform:none!important;animation:none!important;opacity:1!important;visibility:visible!important;
     -webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
-.noanim #stage,.noanim #stage *{animation:none!important;transition:none!important}
+.noanim #stage.show{animation:none!important;opacity:1!important;visibility:visible;transform:var(--s)}
 </style></head><body>
 <div id="bar"><span id="msg"></span><button id="bDl" disabled>Download PNG</button><button id="bPr" disabled>Print</button></div>
 <div id="stage">
@@ -102,7 +102,8 @@ function show(p){
 }
 function hide(){if(shown===null)return;shown=null;cur=null;$("#bDl").disabled=$("#bPr").disabled=true;st.className="hide";ht=setTimeout(()=>st.className="",450)}
 const LIVE=q.get("live")==="1";let sig="";
-function live(p){if(!p)return;const s=JSON.stringify({...p,id:0});if(s===sig)return;document.body.classList.toggle("noanim",!!sig);sig=s;show(p)}
+const BLANK=k=>({name:"Team "+k,color:"#ffd23a",logo:"",stars:0,avg:0,time:0});
+function live(p){p=p||{id:0,format:3,round:"",tournament:"",winner:"",A:BLANK("A"),B:BLANK("B")};const s=JSON.stringify({...p,id:0});if(s===sig)return;document.body.classList.toggle("noanim",!!sig);sig=s;show(p)}
 if(LIVE){const l=document.createElement("script");l.src="loop.js?v=4";document.body.append(l);addEventListener("vyuh",e=>{const d=e.detail;if(d.type==="war"&&d.room===(q.get("room")||"main"))live(d.data)})}
 async function poll(){
   try{const r=await fetch(API+"&t="+Date.now(),{cache:"no-store"});
