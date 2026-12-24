@@ -254,6 +254,11 @@ input[type=number]::-webkit-inner-spin-button{display:none}input[type=number]{-m
 
 <div class="grid" id="app"></div>
 
+<div style="max-width:1200px;margin:16px auto;padding:12px;border:1px solid #444;border-radius:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+<b>OBS</b><input id="obsUrl" value="ws://127.0.0.1:4455"><input id="obsPw" type="password" placeholder="WebSocket password"><button class="btn ghost" id="obsGo">CONNECT</button><button class="btn ghost" id="obsMk">CREATE OBS SCENES</button><span id="obsSt">OBS DISCONNECTED</span>
+<span style="flex-basis:100%"></span><b>BRACKET</b><button class="btn ghost" id="brShow">SHOW / HIDE BRACKET EDITOR</button><input id="brHook" type="password" size="36" placeholder="Bracket channel webhook URL"><button class="btn" id="brPub">PUBLISH BRACKET</button><span id="brSt"></span>
+<iframe id="br" style="display:none;width:100%;height:900px;border:0"></iframe></div>
+<script src="obs.js"></script>
 <div class="pub" id="pub">
   <div>
     <h3 id="winner">ENTER ALL RESULTS</h3>
@@ -639,7 +644,7 @@ async function api(url,opts){const r=await fetch(url,opts);if(!r.ok)throw new Er
 function queueSave(){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(save,350)}
 async function save(){
   if(saving){queueSave();return}
-  saving=true;const sent=JSON.stringify(S);
+  saving=true;S.live=snapshot();OBS.emit('war',S.live);const sent=JSON.stringify(S);
   try{
     setStatus("SYNCING…");
     const r=await api(API,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({state:S})});
@@ -738,6 +743,25 @@ $("#linkStream").value=`${bs}?room=${encodeURIComponent(roomId)}`;
 $("#btnWarTools").onclick=()=>window.open(`${bw}?room=${encodeURIComponent(roomId)}&tools=1`,"_blank");
 build();syncInputs();updateAll();
 load().then(poll);
+</script>
+
+<script>
+{const g=i=>document.getElementById(i),br=g('br'),store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return''}};
+br.src='bracket.html?room='+encodeURIComponent(roomId);
+g('brHook').value=store('vyuh-br-hook');g('brHook').onchange=e=>store('vyuh-br-hook',e.target.value.trim());
+g('brShow').onclick=()=>br.style.display=br.style.display==='none'?'block':'none';
+g('obsGo').onclick=()=>OBS.connect(g('obsUrl').value,g('obsPw').value,t=>g('obsSt').textContent=t);
+g('obsMk').onclick=async()=>{try{for(const[name,page]of[['Vyuh War Stats','war-stats.html'],['Vyuh Bracket','bracket.html']]){
+const url=new URL(page+'?live=1&room='+encodeURIComponent(roomId),location.href).href;
+await OBS.req('CreateScene',{sceneName:name}).catch(()=>{});
+await OBS.req('CreateInput',{sceneName:name,inputName:name+' source',inputKind:'browser_source',inputSettings:{url,width:1920,height:1080}}).catch(()=>OBS.req('SetInputSettings',{inputName:name+' source',inputSettings:{url}}))}
+g('obsSt').textContent='SCENES READY'}catch(e){g('obsSt').textContent=e.message}};
+addEventListener('message',e=>{if(e.origin===location.origin&&e.data.bracket)OBS.emit('bracket',e.data.bracket)});
+setInterval(()=>br.contentWindow.postMessage({match:snapshot(),published:!!S.published&&S.published.sig===sigOf()},location.origin),1000);
+g('brPub').onclick=async()=>{const h=g('brHook').value.trim(),m=g('brSt');if(!h)return m.textContent='Add the webhook URL first';
+try{const c=document.createElement('canvas');c.width=1920;c.height=1080;c.getContext('2d').drawImage(br.contentDocument.getElementById('c'),0,0,1920,1080);
+const f=new FormData();f.append('payload_json',JSON.stringify({content:'🏆 Bracket update'}));f.append('files[0]',await new Promise(r=>c.toBlob(r,'image/png')),'bracket.png');
+m.textContent='Posting…';const r=await fetch(h,{method:'POST',body:f});m.textContent=r.ok?'Bracket posted ✓':'Discord error '+r.status}catch(e){m.textContent=e.message}};}
 </script>
 </body>
 </html>
