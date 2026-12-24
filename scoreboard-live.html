@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Live Scoreboard</title><link rel="stylesheet" href="fonts.css">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}#s canvas{width:100vw;height:100vh;object-fit:contain;display:block}</style></head><body><div id="s"></div>
+<script src="result-image.js?v=10"></script><script src="loop.js"></script>
+<script>
+const room=(new URLSearchParams(location.search).get('room')||'main').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,50)||'main';
+let sig='',next=null,busy=false;
+async function show(p){if(!p)return;next=p;if(busy)return;busy=true;
+while(next){const q=next;next=null;const k=JSON.stringify({...q,id:0});if(k===sig)continue;
+try{const c=await renderMatchResult(q);document.getElementById('s').replaceChildren(c);sig=k}catch(e){console.error(e)}}busy=false}
+addEventListener('vyuh',e=>{const d=e.detail;if(d.type==='war'&&d.room===room)show(d.data)});
+(async function poll(){try{const j=await(await fetch('/.netlify/functions/state?room='+encodeURIComponent(room),{cache:'no-store'})).json();show(j.state&&j.state.live)}catch(e){}setTimeout(poll,1000)})();
+</script></body></html>

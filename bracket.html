@@ -164,8 +164,8 @@
     const take = d => { apply(d); draw() };
     async function pull() { try { const j = await (await fetch(api, { cache: 'no-store' })).json(); if (j.state && j.version > seen && !pending) { seen = j.version; take(j.state) } ready = true } catch (e) { } }
     if (LIVE) {
-        document.head.insertAdjacentHTML('beforeend', '<style>html,body{margin:0;padding:0;overflow:hidden;background:#000}#c{position:fixed!important;inset:0;width:100vw!important;height:100vh!important;max-width:none!important;z-index:9;object-fit:contain}</style>');
-        document.body.append(c); const l = document.createElement('script'); l.src = 'loop.js'; document.body.append(l);
+        document.head.insertAdjacentHTML('beforeend', '<style>html,body{margin:0;padding:0;overflow:hidden;background:#000!important}body>*:not(#c):not(#snow){display:none!important}#c{position:fixed!important;inset:0;width:100vw!important;height:100vh!important;max-width:none!important;z-index:9;object-fit:contain}</style>');
+        document.body.append(c); const l = document.createElement('script'); l.src = 'loop.js?v=4'; document.body.append(l);
         addEventListener('vyuh', e => { const d = e.detail; if (d.type === 'bracket' && d.room === room) take(d.data) });
         (async function tick() { await pull(); setTimeout(tick, 2000) })();
     } else {

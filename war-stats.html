@@ -103,7 +103,7 @@ function show(p){
 function hide(){if(shown===null)return;shown=null;cur=null;$("#bDl").disabled=$("#bPr").disabled=true;st.className="hide";ht=setTimeout(()=>st.className="",450)}
 const LIVE=q.get("live")==="1";let sig="";
 function live(p){if(!p)return;const s=JSON.stringify({...p,id:0});if(s===sig)return;document.body.classList.toggle("noanim",!!sig);sig=s;show(p)}
-if(LIVE){const l=document.createElement("script");l.src="loop.js";document.body.append(l);addEventListener("vyuh",e=>{const d=e.detail;if(d.type==="war"&&d.room===(q.get("room")||"main"))live(d.data)})}
+if(LIVE){const l=document.createElement("script");l.src="loop.js?v=4";document.body.append(l);addEventListener("vyuh",e=>{const d=e.detail;if(d.type==="war"&&d.room===(q.get("room")||"main"))live(d.data)})}
 async function poll(){
   try{const r=await fetch(API+"&t="+Date.now(),{cache:"no-store"});
     if(r.ok){const j=await r.json(),p=j.state&&j.state[LIVE?"live":"published"];if(LIVE)live(p);else if(p&&p.id!==shown)show(p);else if(!p)hide()}}catch(e){}

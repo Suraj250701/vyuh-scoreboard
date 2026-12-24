@@ -751,8 +751,8 @@ br.src='bracket.html?room='+encodeURIComponent(roomId);
 g('brHook').value=store('vyuh-br-hook');g('brHook').onchange=e=>store('vyuh-br-hook',e.target.value.trim());
 g('brShow').onclick=()=>br.style.display=br.style.display==='none'?'block':'none';
 g('obsGo').onclick=()=>OBS.connect(g('obsUrl').value,g('obsPw').value,t=>g('obsSt').textContent=t);
-g('obsMk').onclick=async()=>{try{for(const[name,page]of[['Vyuh War Stats','war-stats.html'],['Vyuh Bracket','bracket.html']]){
-const url=new URL(page+'?live=1&room='+encodeURIComponent(roomId),location.href).href;
+g('obsMk').onclick=async()=>{try{for(const[name,page]of[['Vyuh Scoreboard','scoreboard-live.html'],['Vyuh War Stats','war-stats.html'],['Vyuh Bracket','bracket.html']]){
+const url=new URL(page+'?live=1&v=4&room='+encodeURIComponent(roomId),location.href).href;
 await OBS.req('CreateScene',{sceneName:name}).catch(()=>{});
 await OBS.req('CreateInput',{sceneName:name,inputName:name+' source',inputKind:'browser_source',inputSettings:{url,width:1920,height:1080}}).catch(()=>OBS.req('SetInputSettings',{inputName:name+' source',inputSettings:{url}}))}
 g('obsSt').textContent='SCENES READY'}catch(e){g('obsSt').textContent=e.message}};
