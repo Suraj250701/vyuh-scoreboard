@@ -44,6 +44,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent}
     -webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 .noanim #stage.show{animation:none!important;opacity:1!important;visibility:visible;transform:var(--s)}
+body.live #stage{visibility:visible!important;opacity:1!important;animation:none!important;transform:var(--s)}
+body:not(.live):has(#stage:not(.show)) #snow{display:none}
 </style></head><body>
 <div id="bar"><span id="msg"></span><button id="bDl" disabled>Download PNG</button><button id="bPr" disabled>Print</button></div>
 <div id="stage">
@@ -104,7 +106,8 @@ function hide(){if(shown===null)return;shown=null;cur=null;$("#bDl").disabled=$(
 const LIVE=q.get("live")==="1";let sig="";
 const BLANK=k=>({name:"Team "+k,color:"#ffd23a",logo:"",stars:0,avg:0,time:0});
 function live(p){p=p||{id:0,format:3,round:"",tournament:"",winner:"",A:BLANK("A"),B:BLANK("B")};const s=JSON.stringify({...p,id:0});if(s===sig)return;document.body.classList.toggle("noanim",!!sig);sig=s;show(p)}
-if(LIVE){const l=document.createElement("script");l.src="loop.js?v=4";document.body.append(l);addEventListener("vyuh",e=>{const d=e.detail;if(d.type==="war"&&d.room===(q.get("room")||"main"))live(d.data)})}
+if(q.get("tools")!=="1"&&q.get("bg")!=="0"){const l=document.createElement("script");l.src="loop.js?v=7";document.body.append(l)}
+if(LIVE){document.body.classList.add("live");addEventListener("vyuh",e=>{const d=e.detail;if(d.type==="war"&&d.room===(q.get("room")||"main"))live(d.data)})}
 async function poll(){
   try{const r=await fetch(API+"&t="+Date.now(),{cache:"no-store"});
     if(r.ok){const j=await r.json(),p=j.state&&j.state[LIVE?"live":"published"];if(LIVE)live(p);else if(p&&p.id!==shown)show(p);else if(!p)hide()}}catch(e){}
